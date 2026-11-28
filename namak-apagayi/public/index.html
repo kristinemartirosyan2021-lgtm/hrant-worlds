@@ -532,8 +532,10 @@ async function artifactBackend(){
         const r = await db.doc("data/users/" + uid + "/clock").acquire({holder:"clock-" + t0, ttlMs:1000});
         const t1 = Date.now();
         if (r && r.acquired && r.expiresAt) setServerTime(Date.parse(r.expiresAt) - 1000, t0, t1);
-      } catch {}
+        this.canWrite = true;
+      } catch (e) { if (e && e.code === "invalid_argument") this.canWrite = false; }
     },
+    canWrite:null,
     watchCount(cb){
       let timer = setTimeout(() => cb(null, "slow"), 10000);
       return db.collection("seals").onSnapshot(
@@ -661,6 +663,11 @@ async function route(){
   try { mine = await b.mine(); } catch {}
   state.mine = mine;
   if (mine){ show("doneView"); $("doneBackupRow").hidden = !mine.ct; return; }
+  if (b.canWrite === false){
+    show("writeView"); $("sealBtn").disabled = true;
+    notice("Դու կարող ես տեսնել էջը, բայց նամակ պահելու թույլտվություն դեռ չունես։ Խնդրիր կայքի հեղինակին քեզ հրավիրել քո email-ով (Share → Editor), հետո նորից բաց այս էջը նույն հաշվով։", "err");
+    return;
+  }
   if (state.count != null && state.count >= MAX){ show("fullView"); return; }
   show("writeView");
   $("sealBtn").disabled = false;
