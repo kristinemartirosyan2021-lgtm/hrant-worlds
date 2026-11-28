@@ -1,0 +1,1091 @@
+<title>Secret Santa 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;800&family=Noto+Serif+Armenian:wght@700;900&display=swap">
+<style>
+/* Layout: a fixed 1920×1080 television stage, scaled to fit any screen. Header band, main stage,
+   contestant score ribbon, then a two-row host console that can be hidden. One deliberate night look. */
+:root{
+  --velvet:#0a0f0c;      /* backstage black-green */
+  --emerald:#0e3b2a;     /* stage panels */
+  --emerald-hi:#1f6b4c;
+  --ruby:#a3122a;        /* curtains, buttons */
+  --ruby-hi:#e0334f;
+  --gold:#d9b25c;        /* trim, type */
+  --gold-hi:#ffe7a3;
+  --cream:#fff6e2;       /* text */
+  --muted:#c9d3cb;
+  --good:#3fd18a; --bad:#ff5a6e;
+  --f-display:"Noto Serif Armenian","Sylfaen",Georgia,serif;
+  --f-body:"Noto Sans Armenian","Arial Unicode MS","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--velvet);color:var(--cream);font-family:var(--f-body)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:clip;z-index:1;
+  background:
+   radial-gradient(1100px 520px at 50% 108%, rgba(217,178,92,.30), transparent 70%),
+   radial-gradient(900px 700px at 50% -20%, rgba(31,107,76,.55), transparent 70%),
+   linear-gradient(180deg,#07130e 0%,#0b1f17 60%,#120a0c 100%);
+  font-size:30px;line-height:1.35;border-radius:6px;box-shadow:0 0 0 2px rgba(217,178,92,.25)}
+#fx{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;z-index:40}
+
+/* curtains & decor */
+.curtain{position:absolute;top:0;bottom:0;width:150px;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#5e0716 0 22px,#8d1024 22px 40px,#6c0a1b 40px 60px);
+  box-shadow:inset -20px 0 40px rgba(0,0,0,.6)}
+.curtain.l{left:0;border-right:4px solid var(--gold)}
+.curtain.r{right:0;border-left:4px solid var(--gold);transform:scaleX(-1)}
+.valance{position:absolute;left:0;right:0;top:0;height:34px;z-index:3;background:linear-gradient(180deg,#8d1024,#5e0716);border-bottom:4px solid var(--gold);pointer-events:none}
+.bulbs{position:absolute;left:150px;right:150px;top:30px;height:40px;z-index:3;pointer-events:none}
+.bulbs i{position:absolute;top:8px;width:14px;height:20px;border-radius:50% 50% 45% 45%;animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1;filter:drop-shadow(0 0 8px currentColor)}50%{opacity:.35;filter:none}}
+.spot{position:absolute;top:-80px;width:520px;height:1200px;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.22;
+  background:conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(255,240,200,.9) 180deg, transparent 192deg);
+  animation:sweep 9s ease-in-out infinite alternate}
+.spot.a{left:360px;transform-origin:50% 0}
+.spot.b{right:360px;transform-origin:50% 0;animation-delay:-4.5s}
+@keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.tree{position:absolute;bottom:250px;z-index:2;pointer-events:none;width:150px}
+.tree.l{left:160px}.tree.r{right:160px}
+.giftpile{position:absolute;bottom:236px;z-index:2;pointer-events:none;width:150px}
+.giftpile.l{left:300px}.giftpile.r{right:300px}
+
+/* header */
+header.top{position:absolute;left:170px;right:170px;top:62px;height:76px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacing:.04em;color:var(--gold-hi);white-space:nowrap}
+.brand small{display:block;font-family:var(--f-body);font-size:18px;font-weight:600;letter-spacing:.18em;color:var(--gold)}
+.now-title{font-family:var(--f-display);font-weight:900;font-size:34px;white-space:nowrap;color:var(--cream);text-shadow:0 0 24px rgba(255,231,163,.35);text-align:center;flex:1}
+.datechip{font-size:22px;color:var(--gold);border:2px solid rgba(217,178,92,.5);border-radius:999px;padding:6px 18px;white-space:nowrap}
+
+/* main area */
+#main{position:absolute;left:170px;right:170px;top:146px;height:720px;z-index:6}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;animation:scrIn .7s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes scrIn{from{opacity:0;transform:scale(.94) translateY(20px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.mega{font-family:var(--f-display);font-weight:900;line-height:1.08;text-wrap:balance;
+  background:linear-gradient(180deg,#fff7d6 0%,var(--gold-hi) 35%,var(--gold) 70%,#9b7426 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 24px rgba(217,178,92,.35))}
+.h-xl{font-size:110px}.h-l{font-size:76px}.h-m{font-size:54px}
+.sub{font-size:34px;color:var(--muted);text-wrap:balance;max-width:1300px}
+.card{background:linear-gradient(180deg,rgba(14,59,42,.92),rgba(8,30,22,.94));border:3px solid var(--gold);border-radius:28px;padding:34px 46px;
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 40px rgba(217,178,92,.18),inset 0 0 0 6px rgba(217,178,92,.12)}
+.card.big{max-width:1400px}
+.card .label{font-size:24px;letter-spacing:.14em;color:var(--gold);font-weight:800;text-transform:uppercase}
+.card .text{font-family:var(--f-display);font-weight:700;font-size:52px;line-height:1.25;color:var(--cream);text-wrap:balance}
+.who{display:inline-flex;align-items:center;gap:16px;font-family:var(--f-display);font-weight:900;font-size:56px;color:var(--gold-hi)}
+.av{display:inline-grid;place-items:center;border-radius:50%;font-size:.62em;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.5)}
+
+.btn{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:999px;padding:18px 40px;font-size:32px;color:#fff;
+  background:linear-gradient(180deg,var(--ruby-hi),var(--ruby));box-shadow:0 10px 30px -10px rgba(224,51,79,.9),inset 0 2px 0 rgba(255,255,255,.3),0 0 0 3px var(--gold);
+  transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}
+.btn:focus-visible,.hb:focus-visible,.tile:focus-visible{outline:4px solid var(--gold-hi);outline-offset:4px}
+.btn.gold{color:#2a1a05;background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 10px 30px -10px rgba(217,178,92,.9),0 0 0 3px #fff3}
+.btn.green{background:linear-gradient(180deg,#2fae74,#11603f);box-shadow:0 10px 30px -10px rgba(63,209,138,.8),0 0 0 3px var(--gold)}
+.btn.ghost{background:rgba(0,0,0,.35);box-shadow:0 0 0 3px rgba(217,178,92,.7)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* hub */
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%}
+.tile{font:inherit;cursor:pointer;text-align:left;display:flex;gap:20px;align-items:center;padding:22px 26px;border-radius:24px;color:var(--cream);
+  background:linear-gradient(135deg,rgba(14,59,42,.95),rgba(8,30,22,.95));border:2px solid rgba(217,178,92,.55);transition:transform .2s,box-shadow .2s,border-color .2s}
+.tile:hover{transform:translateY(-6px) scale(1.02);border-color:var(--gold-hi);box-shadow:0 20px 50px -20px rgba(217,178,92,.6)}
+.tile .ic{font-size:64px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.tile b{display:block;font-family:var(--f-display);font-weight:900;font-size:34px;color:var(--gold-hi);line-height:1.15}
+.tile span{font-size:21px;color:var(--muted)}
+.tile.red{background:linear-gradient(135deg,rgba(163,18,42,.95),rgba(80,8,20,.95))}
+
+/* ribbon */
+#ribbon{position:absolute;left:170px;right:170px;top:878px;height:70px;z-index:7;display:flex;gap:12px;justify-content:center}
+.chip{flex:1;display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:16px;background:rgba(0,0,0,.45);border:2px solid rgba(217,178,92,.3);min-width:0;transition:all .3s}
+.chip.cur{border-color:var(--gold-hi);background:rgba(217,178,92,.18);box-shadow:0 0 24px rgba(255,231,163,.35);transform:translateY(-4px)}
+.chip .av{width:48px;height:48px}
+.chip .nm{font-weight:800;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .pt{margin-left:auto;font-family:var(--f-display);font-weight:900;font-size:30px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+
+/* host console */
+#host{position:absolute;left:0;right:0;bottom:0;height:126px;z-index:30;background:linear-gradient(180deg,rgba(5,12,9,.92),rgba(3,8,6,.98));border-top:3px solid var(--gold);
+  display:flex;flex-direction:column;gap:6px;padding:8px 16px;transition:transform .4s}
+#host.hide{transform:translateY(110%)}
+#host .r{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+#host .tag{font-size:14px;letter-spacing:.1em;color:var(--gold);font-weight:800;margin:0 2px 0 6px;white-space:nowrap}
+.hb{font:inherit;font-size:18px;font-weight:700;cursor:pointer;color:var(--cream);background:#14261e;border:1.5px solid rgba(217,178,92,.45);border-radius:10px;padding:8px 11px;white-space:nowrap;line-height:1.1}
+.hb:hover{background:#1f3a2e}
+.hb.on{background:var(--gold);color:#2a1a05;border-color:var(--gold-hi)}
+.hb.red{background:#4a0d17;border-color:#e0334f}
+.hb.sm{padding:8px 10px}
+.sep{width:1px;height:30px;background:rgba(217,178,92,.3);margin:0 4px}
+#showHost{position:absolute;right:16px;bottom:14px;z-index:31;font-size:18px;opacity:.55}
+#showHost:hover{opacity:1}
+select.hb{appearance:auto}
+
+/* timer */
+.timer{position:relative;width:230px;height:230px;flex:none}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:96px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.timer.low .num{color:var(--bad);animation:pulse .5s ease-in-out infinite alternate}
+.timer.huge{width:420px;height:420px}.timer.huge .num{font-size:190px}
+@keyframes pulse{to{transform:scale(1.12)}}
+
+/* wheel */
+.wheelwrap{position:relative;width:660px;height:660px;flex:none}
+.wheelwrap canvas{width:660px;height:660px;border-radius:50%;box-shadow:0 0 0 12px #5e0716,0 0 0 18px var(--gold),0 30px 80px rgba(0,0,0,.8),0 0 70px rgba(217,178,92,.35)}
+.pointer{position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-top:62px solid var(--gold-hi);filter:drop-shadow(0 6px 8px rgba(0,0,0,.6));z-index:2}
+.hubcap{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 55%,#7d5a18);box-shadow:0 6px 18px rgba(0,0,0,.6);display:grid;place-items:center;font-size:52px}
+.split{display:flex;gap:60px;align-items:center;justify-content:center;width:100%}
+.split > .side{flex:1;min-width:0;display:flex;flex-direction:column;gap:22px;align-items:center}
+
+/* gifts */
+.gifts{display:grid;grid-template-columns:repeat(7,1fr);gap:26px;width:100%;align-items:end}
+.gift{position:relative;height:260px;cursor:pointer;border:0;background:none;font:inherit;color:inherit;animation:bob 3s ease-in-out infinite}
+.gift:nth-child(2n){animation-delay:-1.5s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.gift .bx{position:absolute;left:8%;right:8%;bottom:0;height:62%;border-radius:10px;box-shadow:0 20px 30px -10px rgba(0,0,0,.7)}
+.gift .lid{position:absolute;left:3%;right:3%;bottom:58%;height:16%;border-radius:8px;transition:transform .8s cubic-bezier(.3,1.6,.5,1),opacity .8s;z-index:2}
+.gift .rib{position:absolute;left:50%;width:18%;transform:translateX(-50%);bottom:0;height:74%;z-index:3}
+.gift .bow{position:absolute;left:50%;bottom:72%;transform:translateX(-50%);font-size:54px;z-index:4;transition:transform .8s,opacity .8s}
+.gift .no{position:absolute;left:0;right:0;bottom:22%;font-family:var(--f-display);font-weight:900;font-size:72px;color:#fff;text-shadow:0 4px 10px rgba(0,0,0,.6);z-index:5}
+.gift.open{animation:none;cursor:default}
+.gift.open .lid{transform:translateY(-140px) rotate(-24deg);opacity:0}
+.gift.open .bow{transform:translate(-50%,-160px) scale(.4);opacity:0}
+.gift.open .bx{filter:saturate(.35) brightness(.6)}
+.gift .who-op{position:absolute;left:0;right:0;bottom:-46px;font-size:22px;color:var(--gold);font-weight:800}
+
+/* quiz */
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+.ans{font:inherit;cursor:pointer;text-align:left;display:flex;gap:18px;align-items:center;font-size:36px;font-weight:700;color:var(--cream);padding:20px 26px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(14,59,42,.95),rgba(8,30,22,.95));border:3px solid rgba(217,178,92,.55);transition:all .3s}
+.ans:hover{border-color:var(--gold-hi)}
+.ans .k{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a1a05;font-family:var(--f-display);font-weight:900}
+.ans.ok{background:linear-gradient(180deg,#2fae74,#0e5a39);border-color:#a8ffd3;animation:okpop .6s}
+.ans.bad{background:linear-gradient(180deg,#c3203a,#5e0716);border-color:#ffb3bf;animation:shake .5s}
+.ans.dim{opacity:.35}
+@keyframes okpop{50%{transform:scale(1.05)}}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+
+/* privacy */
+#privacy{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(2,6,4,.97)}
+#privacy .card{max-width:1300px;text-align:center;display:flex;flex-direction:column;gap:24px;align-items:center}
+.secretbox{width:1100px;max-width:100%;min-height:260px;border-radius:24px;border:3px dashed var(--gold);display:grid;place-items:center;padding:30px;
+  font-family:var(--f-display);font-weight:900;font-size:64px;color:var(--gold-hi);user-select:none;background:#050a07;text-wrap:balance}
+.secretbox.hidden-s{color:transparent;text-shadow:0 0 40px rgba(255,231,163,.6);filter:blur(18px)}
+.holdbtn{touch-action:none;user-select:none;-webkit-user-select:none}
+
+/* crystal ball */
+.ballwrap{position:relative;width:440px;height:520px;flex:none}
+.ball{position:absolute;left:20px;top:0;width:400px;height:400px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.85) 0 6%,rgba(190,170,255,.35) 18%,rgba(70,40,140,.65) 55%,rgba(20,8,50,.95) 100%);
+  box-shadow:0 0 80px rgba(160,130,255,.55),inset 0 -30px 60px rgba(0,0,0,.6)}
+.ball::before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,rgba(255,231,163,.55),transparent 30%,rgba(224,51,79,.4),transparent 60%,rgba(63,209,138,.4),transparent);
+  animation:swirl 6s linear infinite;mix-blend-mode:screen}
+.ballwrap.active .ball::before{animation-duration:.8s}
+.ballwrap.active .ball{box-shadow:0 0 140px rgba(255,231,163,.9),inset 0 -30px 60px rgba(0,0,0,.6)}
+@keyframes swirl{to{transform:rotate(360deg)}}
+.stand{position:absolute;left:90px;top:370px;width:260px;height:130px;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 40%,#6e4f15);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);border-radius:10px}
+
+/* leaderboard */
+.lb{width:1200px;display:flex;flex-direction:column;gap:10px}
+.lbrow{display:flex;align-items:center;gap:20px;padding:6px 20px;border-radius:18px;background:rgba(0,0,0,.42);border:2px solid rgba(217,178,92,.3);transition:transform .5s}
+.lbrow .rk{width:60px;font-family:var(--f-display);font-weight:900;font-size:44px;color:var(--gold)}
+.lbrow .av{width:56px!important;height:56px!important}
+.lbrow .nm{font-size:40px;font-weight:800;flex:1;text-align:left}
+.lbrow .pt{font-family:var(--f-display);font-weight:900;font-size:48px;color:var(--gold-hi);width:140px;text-align:right;font-variant-numeric:tabular-nums}
+.lbrow .adj{display:flex;gap:6px}
+.lbrow.first{background:linear-gradient(90deg,rgba(217,178,92,.35),rgba(0,0,0,.4));border-color:var(--gold-hi)}
+
+/* final */
+.podium{display:flex;align-items:flex-end;gap:24px;pointer-events:none}
+.pod{width:300px;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(40px);transition:all 1s cubic-bezier(.2,1.2,.3,1)}
+.pod.show{opacity:1;transform:none}
+.pod .blk{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:90px;color:#2a1a05;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.pod.p1 .blk{height:210px;background:linear-gradient(180deg,#fff3c4,var(--gold) 50%,#8d6420)}
+.pod.p2 .blk{height:150px;background:linear-gradient(180deg,#ffffff,#b9c3c9 50%,#6b767d)}
+.pod.p3 .blk{height:105px;background:linear-gradient(180deg,#ffd2a8,#c27a3a 50%,#6e3d14)}
+.pod .nm{font-family:var(--f-display);font-weight:900;font-size:40px}
+.pod .pt{font-size:28px;color:var(--gold-hi)}
+.lowranks{display:flex;gap:16px;justify-content:center}
+.lowranks .lbrow{animation:scrIn .6s both;padding:8px 18px}
+.lowranks .lbrow .nm{font-size:30px}.lowranks .lbrow .pt{font-size:32px;width:auto}.lowranks .lbrow .rk{font-size:32px;width:auto}
+.trophy{width:260px;animation:trophy 2.4s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(255,231,163,.8))}
+@keyframes trophy{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.winner{font-size:170px}
+
+/* opening */
+.namecards{display:flex;gap:18px;justify-content:center;flex-wrap:nowrap}
+.ncard{width:200px;padding:20px 10px;border-radius:20px;background:linear-gradient(180deg,#fff3c4,var(--gold) 60%,#8d6420);color:#2a1a05;
+  font-family:var(--f-display);font-weight:900;font-size:32px;opacity:0;transform:translateY(60px) scale(.6) rotateX(70deg);
+  transition:all .8s cubic-bezier(.2,1.5,.4,1);box-shadow:0 20px 40px -10px rgba(0,0,0,.8),0 0 30px rgba(255,231,163,.5);display:flex;flex-direction:column;align-items:center;gap:10px}
+.ncard.show{opacity:1;transform:none}
+.ncard .av{width:80px;height:80px;font-size:44px}
+.fade-up{animation:fadeup 1s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+
+/* modal & toast */
+#modal{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.75)}
+.toast{position:absolute;z-index:45;left:50%;top:150px;transform:translateX(-50%);font-family:var(--f-display);font-weight:900;font-size:56px;padding:14px 40px;border-radius:999px;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#2a1a05;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:toast 1.8s both;pointer-events:none}
+.toast.neg{background:linear-gradient(180deg,#ff8a9a,#c3203a);color:#fff}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,30px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}
+.disclaim{font-size:22px;color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="stage">
+  <div class="spot a"></div><div class="spot b"></div>
+  <div class="curtain l"></div><div class="curtain r"></div>
+  <div class="valance"></div>
+  <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+  <svg class="tree l" viewBox="0 0 150 260" aria-hidden="true"><use href="#treeSym"/></svg>
+  <svg class="tree r" viewBox="0 0 150 260" aria-hidden="true"><use href="#treeSym"/></svg>
+  <svg class="giftpile l" viewBox="0 0 150 90" aria-hidden="true"><use href="#giftSym"/></svg>
+  <svg class="giftpile r" viewBox="0 0 150 90" aria-hidden="true"><use href="#giftSym"/></svg>
+
+  <header class="top">
+    <div class="brand">SECRET SANTA 2026<small>ԱՄԱՆՈՐՅԱ ՄԵԾ ՇՈՈՒ</small></div>
+    <div class="now-title" id="nowTitle"></div>
+    <div class="datechip">28.11.2026 · Հաղորդավար՝ Հրանտ</div>
+  </header>
+
+  <main id="main"></main>
+  <div id="ribbon"></div>
+
+  <div id="host" role="toolbar" aria-label="Հաղորդավարի վահանակ">
+    <div class="r">
+      <span class="tag">ԽԱՂ</span>
+      <select class="hb" id="hGame" aria-label="Փոխել խաղը"></select>
+      <span class="sep"></span>
+      <span class="tag">ՄԱՍՆԱԿԻՑ</span>
+      <span id="hPeople" class="r"></span>
+      <button class="hb" id="hNext" type="button">Հաջորդը ▸</button>
+      <button class="hb" id="hRand" type="button">🎲 Պատահական</button>
+    </div>
+    <div class="r">
+      <span class="tag">ՄԻԱՎՈՐ</span>
+      <button class="hb sm red" data-pts="-5" type="button">−5</button>
+      <button class="hb sm red" data-pts="-1" type="button">−1</button>
+      <button class="hb sm" data-pts="1" type="button">+1</button>
+      <button class="hb sm" data-pts="5" type="button">+5</button>
+      <button class="hb sm" data-pts="10" type="button">+10</button>
+      <span class="sep"></span>
+      <span class="tag">ԺԱՄԱՉԱՓ</span>
+      <button class="hb" id="hTStart" type="button">▶ Սկսել</button>
+      <button class="hb" id="hTPause" type="button">⏸ Դադար</button>
+      <button class="hb" id="hTReset" type="button">↺ Զրոյացնել</button>
+      <span class="sep"></span>
+      <button class="hb" id="hSkip" type="button">⏭ Բաց թողնել</button>
+      <button class="hb" id="hSound" type="button">🔊 Ձայն</button>
+      <button class="hb" id="hMusic" type="button">🎵 Երաժշտություն</button>
+      <button class="hb" id="hFull" type="button">⛶ Լիաէկրան</button>
+      <button class="hb red" id="hReset" type="button">↺ Վերսկսել</button>
+      <button class="hb" id="hHide" type="button">Թաքցնել ▾</button>
+    </div>
+  </div>
+  <button class="hb" id="showHost" type="button" hidden>⚙ Վահանակ</button>
+
+  <div id="privacy" hidden></div>
+  <div id="modal" hidden></div>
+  <canvas id="fx" width="1920" height="1080" aria-hidden="true"></canvas>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="treeSym" viewBox="0 0 150 260">
+      <rect x="64" y="222" width="22" height="34" rx="3" fill="#4a2c17"/>
+      <polygon points="75,30 120,100 30,100" fill="#1f6b4c"/>
+      <polygon points="75,70 135,160 15,160" fill="#18573e"/>
+      <polygon points="75,115 148,228 2,228" fill="#124632"/>
+      <circle cx="60" cy="90" r="6" fill="#e0334f"/><circle cx="92" cy="95" r="6" fill="#ffe7a3"/>
+      <circle cx="45" cy="148" r="7" fill="#ffe7a3"/><circle cx="100" cy="150" r="7" fill="#e0334f"/>
+      <circle cx="75" cy="128" r="6" fill="#7fd6ff"/><circle cx="35" cy="212" r="7" fill="#e0334f"/>
+      <circle cx="75" cy="200" r="7" fill="#ffe7a3"/><circle cx="118" cy="215" r="7" fill="#7fd6ff"/>
+      <polygon points="75,4 81,20 98,21 85,31 89,47 75,38 61,47 65,31 52,21 69,20" fill="#ffe7a3"/>
+    </symbol>
+    <symbol id="giftSym" viewBox="0 0 150 90">
+      <rect x="4" y="30" width="70" height="58" rx="5" fill="#a3122a"/><rect x="33" y="30" width="12" height="58" fill="#d9b25c"/><rect x="0" y="22" width="78" height="14" rx="4" fill="#c2203a"/>
+      <rect x="84" y="46" width="60" height="42" rx="5" fill="#1f6b4c"/><rect x="108" y="46" width="11" height="42" fill="#e0334f"/><rect x="80" y="38" width="68" height="12" rx="4" fill="#2a8862"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+(() => {
+"use strict";
+
+/* ====================== DATA ====================== */
+const PEOPLE = [
+  {n:"Եվա", c:"#e0334f", e:"❄️"},
+  {n:"Նարեկ", c:"#1f9e6a", e:"🎄"},
+  {n:"Քրիստինե", c:"#d9a12c", e:"⭐"},
+  {n:"Արմիդա", c:"#d14fa0", e:"🎁"},
+  {n:"Գևորգ", c:"#3a7bd5", e:"🦌"},
+  {n:"Անուշ", c:"#8a5cd6", e:"🍬"},
+  {n:"Դավիթ", c:"#1fa3a8", e:"⛄"},
+];
+const N = PEOPLE.length;
+
+const CHALLENGES = [
+  "Պարիր 20 վայրկյան առանց երաժշտության։",
+  "Ցույց տուր, թե ինչպես է Ձմեռ պապը մտնում ծխնելույզով։",
+  "Ասա քո անունը երեք տարբեր ձայնով՝ մանկական, ծերունական և ռոբոտի։",
+  "Հորինիր և երգիր ամանորյա երգի մի տուն քո սեփական բառերով։",
+  "15 վայրկյան խոսիր միայն հարցերով։",
+  "Ասա ամանորյա կենաց 30 վայրկյանում։",
+  "Պատմիր քո ամենազվարճալի ամանորյա հիշողությունը։",
+  "Ձևացրու, որ դու տոնածառ ես, իսկ մյուսները քեզ «զարդարում» են գովեստի խոսքերով։",
+  "Անցիր սենյակով, ասես նորաձևության շոուի մոդել ես։",
+  "Ընդօրինակիր այստեղ գտնվողներից մեկին, թող մյուսները գուշակեն՝ ում։",
+  "Թվարկիր 5 ամանորյա ուտեստ 10 վայրկյանում։",
+  "Շնորհավորիր ձախ կողմում նստածին՝ հանգավոր բանաստեղծությամբ։",
+  "Ցույց տուր քո լավագույն «հաղթողի պարը»։",
+  "15 վայրկյան ծիծաղիր առանց պատճառի, մինչև մյուսներն էլ ծիծաղեն։",
+  "Հորինիր նոր ամանորյա ավանդույթ և ներկայացրու այն բոլորին։",
+  "Ընդօրինակիր 3 կենդանու ձայն, թող մյուսները գուշակեն։",
+  "20 վայրկյան գովաբանիր Հրանտին՝ որպես աշխարհի լավագույն հաղորդավարի։",
+  "Պատմիր, թե ինչ նվեր ես տալու ինքդ քեզ 2027 թվականին։",
+  "Կանգնիր մեկ ոտքի վրա և ասա «Շնորհավոր Նոր տարի» երեք լեզվով։",
+  "Ներկայացրու եղանակի տեսություն Հյուսիսային բևեռից։",
+  "Ձևացրու, որ բացում ես ամենատարօրինակ նվերը և անչափ ուրախանում ես։",
+  "Արագ արտասանիր «Ա»-ից «Ժ» տառերը, հետո՝ հակառակ հերթականությամբ։",
+  "Ամանորյա երգի մի հատված երգիր օպերային ձայնով։",
+  "Ցույց տուր, թե ինչպես ես արթնանում հունվարի 1-ի առավոտյան։",
+  "Ասա երեք լավ բան քո աջ կողմում նստածի մասին։",
+  "Գովազդիր տոլման այնպես, ասես այն նոր հեռախոս է։",
+  "Նկարագրիր քո երազանքի Ամանորը ճիշտ երեք բառով։",
+  "20 վայրկյան խոսիր՝ առանց «և» բառն օգտագործելու։",
+  "Պարիր ռոբոտի պարը ամանորյա երաժշտության տակ։",
+  "Ընտրիր մեկին և միասին ներկայացրեք ամանորյա տեսարան առանց բառերի։",
+];
+
+const QUESTIONS = [
+  "Ո՞րն է քո ամենաանհաջող ամանորյա նվերը։",
+  "Ի՞նչ կանեիր, եթե մեկ օրով դառնայիր Ձմեռ պապ։",
+  "Ո՞ր ուտեստից ես ամենաշատը կերել անցյալ Ամանորին։",
+  "Ո՞վ է այս սենյակում Ամանորին ամենաուշը քնում։",
+  "Եթե կարողանայիր ցանկացած մարդու հրավիրել ամանորյա սեղանի, ո՞ւմ կհրավիրեիր։",
+  "Ո՞րն է քո ամենատարօրինակ սովորությունը։",
+  "Ի՞նչ ես անում, երբ ոչ ոք քեզ չի տեսնում։",
+  "Ո՞ր մուլտհերոսին ես ամենաշատը նման։",
+  "Նկարագրիր քո ամենածիծաղելի մանկական լուսանկարը։",
+  "Ո՞ր խոստումն ես տվել ինքդ քեզ, բայց այդպես էլ չես կատարել։",
+  "Ո՞ր երգն ես երգում լոգարանում։",
+  "Ո՞ր երկիր կմեկնեիր հենց վաղը, եթե տոմսն անվճար լիներ։",
+  "Ո՞վ է քո ամենասիրելի կինոհերոսը։",
+  "Քանի՞ ժամ ես անցկացնում հեռախոսով օրական։ Ազնիվ պատասխանիր։",
+  "Ի՞նչ կգրեիր Ձմեռ պապին հենց հիմա։",
+  "Ո՞րն է քո ամենազվարճալի վախը։",
+  "Եթե կենդանի լինեիր, ո՞րը կլինեիր և ինչու։",
+  "Ո՞վ է այստեղ ամենալավ խոհարարը։",
+  "Ո՞րն է քո ամենաանհարմար պահը վերջին տարում։",
+  "Ի՞նչ գերուժ կուզեիր ունենալ։",
+  "Ո՞ր կենացն ես լսել, որը հիշում ես մինչև հիմա։",
+  "Ի՞նչ կանեիր մեկ միլիոն դրամով մեկ օրում։",
+  "Ինչպե՞ս կնկարագրեիր 2026 թվականը մեկ բառով։",
+  "Ո՞ր ամանորյա ավանդույթն ես ամենաշատը սիրում։",
+  "Ո՞վ է այս սենյակում ամենածիծաղկոտը։",
+  "Ո՞րն է քո ամենասիրելի ամանորյա ֆիլմը։",
+  "Ի՞նչ նվեր կուզեիր ստանալ այս տարի, բայց ամաչում ես ասել։",
+  "Եթե կյանքդ ֆիլմ լիներ, ի՞նչ վերնագիր կունենար։",
+  "Ո՞րն է քո ամենաանհաջող խոհարարական փորձը։",
+  "Ո՞ւմ ես վերջին անգամ զանգել և ինչու։",
+  "Ի՞նչ ես անում, երբ չես կարողանում քնել։",
+  "Ո՞րն է ամենատարօրինակ բանը, որ երբևէ կերել ես։",
+  "Եթե կարողանայիր վերադառնալ անցյալ, ո՞ր օրը կընտրեիր։",
+  "Ո՞ր հայտնի մարդու հետ կուզեիր մեկ օր անցկացնել։",
+  "Ո՞րն է քո ամենամեծ ձեռքբերումը 2026 թվականին։",
+  "Ի՞նչ ես սովորել այս տարի, որ կուզեիր բոլորն իմանային։",
+  "Ո՞ր հավելվածն ես ամենաշատն օգտագործում հեռախոսում։",
+  "Ո՞րն է քո ամենասիրելի հայկական ասացվածքը։",
+  "Ի՞նչ կասեիր քեզ տասը տարի առաջ։",
+  "Ո՞րն է այս երեկոյի քո ամենասիրելի պահը մինչև հիմա։",
+];
+
+const GIFTS = [
+  {t:"Ոսկե բոնուս", d:"Դու գտար ոսկե աստղը։ Ստանում ես 50 միավոր։", pts:50, kind:"bonus"},
+  {t:"Մարտահրավեր", d:"15 վայրկյանում ասա բոլոր յոթ մասնակիցների անունները հակառակ հերթականությամբ։ Հաջողության դեպքում՝ 20 միավոր։", pts:20, kind:"challenge"},
+  {t:"Անակնկալ", d:"Ընտրիր մեկին, ով պետք է քեզ համար երգի ամանորյա երգի մի հատված։ Դու ստանում ես 15 միավոր։", pts:15, kind:"bonus"},
+  {t:"Բոնուս", d:"Ստանում ես 30 միավոր և իրավունք՝ հաջորդ խաղում առաջինը խաղալու։", pts:30, kind:"bonus"},
+  {t:"Պարային մարտահրավեր", d:"Պարիր 20 վայրկյան։ Եթե դահլիճը ծափահարի, ստանում ես 25 միավոր։", pts:25, kind:"challenge"},
+  {t:"Կատակ", d:"Տուփը դատարկ է 😄 Բայց ծիծաղը թանկ արժե՝ ստանում ես 5 միավոր։", pts:5, kind:"bonus"},
+  {t:"Ձմեռ պապի առաջադրանք", d:"Կատարիր կենաց ձախ կողմում նստածի պատվին։ Լավ կենացի համար՝ 20 միավոր։", pts:20, kind:"challenge"},
+];
+
+// Quiz: the first option is correct; options are shuffled at runtime.
+const QUIZ = [
+  ["Ո՞ր օրն է Հայ Առաքելական եկեղեցին նշում Սուրբ Ծնունդը։", ["Հունվարի 6-ին","Դեկտեմբերի 25-ին","Հունվարի 1-ին","Հունվարի 13-ին"]],
+  ["Ո՞ր ուտեստն է պատրաստվում խաղողի տերևով։", ["Տոլմա","Խաշ","Հարիսա","Խորոված"]],
+  ["Քանի՞ տառ ստեղծեց Մեսրոպ Մաշտոցը։", ["36","38","39","33"]],
+  ["Ո՞ր թվականին է ստեղծվել հայոց այբուբենը։", ["405","301","451","1001"]],
+  ["Ո՞ր թվականին Հայաստանը քրիստոնեությունն ընդունեց որպես պետական կրոն։", ["301","405","451","1918"]],
+  ["Ո՞րն է Հայաստանի Հանրապետության ամենաբարձր լեռը։", ["Արագած","Արարատ","Արա","Աժդահակ"]],
+  ["Ո՞րն է Հայաստանի ամենամեծ լիճը։", ["Սևան","Արփի","Պարզ","Քարի"]],
+  ["Ի՞նչ գույներ ունի Հայաստանի դրոշը՝ վերևից ներքև։", ["Կարմիր, կապույտ, ծիրանագույն","Կանաչ, սպիտակ, կարմիր","Կապույտ, դեղին, կարմիր","Կարմիր, սպիտակ, կապույտ"]],
+  ["Ո՞վ է գրել «Անուշ» պոեմը։", ["Հովհաննես Թումանյան","Ավետիք Իսահակյան","Եղիշե Չարենց","Պարույր Սևակ"]],
+  ["Ո՞վ է «Սասունցի Դավիթ» արձանի հեղինակը։", ["Երվանդ Քոչար","Արա Սարգսյան","Մարտիրոս Սարյան","Ֆրեդերիկ Արշակյան"]],
+  ["Ո՞ր թռչունն է հայ երգերում հայրենիքի կարոտի խորհրդանիշ։", ["Կռունկ","Արծիվ","Աղավնի","Ճնճղուկ"]],
+  ["Ո՞ր ծառն են ամենից հաճախ զարդարում Ամանորին։", ["Եղևնի","Կաղնի","Ծիրանենի","Բարդի"]],
+  ["Ո՞ր մոլորակն է ամենամոտը Արեգակին։", ["Մերկուրի","Վեներա","Երկիր","Մարս"]],
+  ["Քանի՞ օր ունի նահանջ տարին։", ["366","365","364","360"]],
+  ["Ո՞ր կենդանիներն են քաշում Ձմեռ պապի սահնակը։", ["Հյուսիսային եղջերուները","Ձիերը","Շները","Արջերը"]],
+  ["Ո՞ր տոնական թխվածքի մեջ են թաքցնում մետաղադրամ՝ հաջողության համար։", ["Գաթա","Փախլավա","Ալանի","Սուջուխ"]],
+  ["Քանի՞ տարեկան է դառնում Երևանը 2026 թվականին։", ["2808","2026","1918","3000"]],
+  ["Ո՞ր գետն է հոսում Երևանով։", ["Հրազդան","Արաքս","Դեբեդ","Ախուրյան"]],
+  ["Ո՞վ է արտոնագրել հեռախոսի գյուտը 1876 թվականին։", ["Ալեքսանդր Բել","Թոմաս Էդիսոն","Նիկոլա Տեսլա","Իսահակ Նյուտոն"]],
+  ["Ի՞նչ է անում հայը ամանորյա գիշերվա ժամը երեքին։", ["Նորից սեղան է նստում","Քնում է","Վազք է անում","Դասեր է անում"]],
+  ["Ո՞րն է ամանորյա ամենավտանգավոր հարցը։", ["«Մի կտոր էլ կե՞րես»","«Ժամը քանի՞սն է»","«Ո՞վ է դուռը թակում»","«Եղանակն ինչպե՞ս է»"]],
+  ["Ո՞ր երկրում է Նոր տարին գալիս ամենաառաջինը։", ["Կիրիբատի","Ճապոնիա","Ավստրալիա","ԱՄՆ"]],
+  ["Ծովի մակարդակում ո՞ր ջերմաստիճանում է ջուրը եռում։", ["100°C","90°C","80°C","120°C"]],
+  ["Ո՞վ է գրել «Սուսերով պարը»։", ["Արամ Խաչատրյան","Կոմիտաս","Առնո Բաբաջանյան","Պյոտր Չայկովսկի"]],
+  ["Ո՞վ է համարվում հայ ազգային երաժշտական դպրոցի հիմնադիրը։", ["Կոմիտաս","Տիգրան Չուխաջյան","Ալեքսանդր Սպենդիարյան","Էդգար Հովհաննիսյան"]],
+  ["Ո՞րն է Հայ Առաքելական եկեղեցու Մայր տաճարը։", ["Էջմիածնի Մայր տաճար","Գեղարդ","Տաթև","Հաղպատ"]],
+  ["Ո՞ր վանքի մոտ է «Տաթևի թևեր» ճոպանուղին։", ["Տաթև","Նորավանք","Խոր Վիրապ","Սևանավանք"]],
+  ["Եթե տանը ծխնելույզ չկա, Ձմեռ պապը…", ["կզանգի դռան զանգը","կմնա դրսում","կգա պատուհանից","նվերը կթողնի հարևանի մոտ"]],
+  ["Քանի՞ ոտք ունի սարդը։", ["8","6","10","12"]],
+  ["Ի՞նչ գույն է ստացվում կարմիրն ու դեղինը խառնելիս։", ["Նարնջագույն","Կանաչ","Մանուշակագույն","Շագանակագույն"]],
+];
+
+const WORDS = ["Տոնածառ","Ձմեռ պապ","Ձյունանուշ","Հրավառություն","Տոլմա","Գաթա","Նվեր","Ձնեմարդ","Սահնակ","Եղջերու",
+  "Զանգակ","Աստղ","Մոմ","Շամպայն","Ժամացույց","Կենաց","Պար","Դահուկ","Չմուշկ","Ձնագնդի",
+  "Ծխնելույզ","Գուլպա","Խաղալիք","Կոնֆետ","Մանդարին","Նուռ","Ընկույզ","Չամիչ","Լավաշ","Խորոված",
+  "Դուդուկ","Արարատ","Սևան","Գառնի","Երգչուհի","Հաղորդավար","Հեռուստացույց","Հեռախոս","Սելֆի","Ծիծաղ",
+  "Ճամփորդություն","Ինքնաթիռ","Ծովափ","Արև","Լուսին","Անձրևանոց","Կատու","Պինգվին","Արջ","Ձուկ",
+  "Հեծանիվ","Մեքենա","Սուրճ","Թեյ","Տորթ","Պաղպաղակ","Շոկոլադ","Գիրք","Կիթառ","Ֆուտբոլ"];
+
+const MISSIONS = [
+  "Ամբողջ երեկոյի ընթացքում առնվազն երեք մարդու գովիր նրանց սանրվածքի համար։",
+  "Ամեն անգամ, երբ բոլորը ծափահարում են, դու ավարտիր ծափահարությունը ամենավերջինը։",
+  "Աննկատ օգտագործիր «ձմերուկ» բառը հինգ անգամ՝ տարբեր նախադասություններում։",
+  "Համոզիր երկու մասնակցի լուսանկարվել քեզ հետ տոնածառի մոտ։",
+  "Ամեն անգամ, երբ Հրանտն ասում է «միավոր», աննկատ գլխով արա։",
+  "Երեկոյի ընթացքում երեք անգամ, անսպասելի պահերին, ասա «Ի՜նչ հրաշալի տարի էր»։",
+  "Հորինիր գաղտնի ձեռքի նշան և սովորեցրու այն մեկ մասնակցի այնպես, որ մյուսները չնկատեն։",
+];
+
+const PREDICTIONS = [
+  "2027-ին քեզ սպասում է ճամփորդություն, որի մասին վաղուց ես երազում, և այնտեղ կգտնես քո նոր սիրելի սրճարանը։",
+  "Կբացահայտես թաքնված տաղանդ, և ընկերները քեզ կխնդրեն ցույց տալ այն յուրաքանչյուր հավաքույթի ժամանակ։",
+  "Քո նոր գաղափարը կդառնա իրական նախագիծ, և շատերը կզարմանան․ «Ինչպե՞ս ես դա մտածել»։",
+  "Տարին լի կլինի ուրախ անակնկալներով, իսկ քո ժպիտը կդառնա տարվա ամենահաճախ տեսնվող իրադարձությունը։",
+  "Կհասնես նպատակի, որը վաղուց հետաձգում էիր, և կտոնես այն տարվա ամենամեծ տորթով։",
+  "Քո տունը կդառնա հյուրերով ամենալի տունը, և բոլորը կխնդրեն քո բաղադրատոմսերը։",
+  "Կսկսես նոր զբաղմունք, որը կդառնա քո ամենասիրելի հոբբին, և շուտով կդառնաս դրա վարպետը։",
+];
+
+const GAMES = [
+  {id:"g1", ic:"🎡", t:"ՀԱՋՈՂՈՒԹՅԱՆ ԱՆԻՎ", s:"Անիվն ընտրում է մասնակցին և մարտահրավերը"},
+  {id:"g2", ic:"🎤", t:"ԵՐԳԻՐ ԿԱՄ ՊԱՏԱՍԽԱՆԻՐ", s:"Պատասխանիր հարցին կամ երգիր 15 վայրկյան"},
+  {id:"g3", ic:"🎁", t:"ԳԱՂՏՆԻ ՆՎԵՐՆԵՐ", s:"Յոթ տուփ, յոթ անակնկալ"},
+  {id:"g4", ic:"🧠", t:"ԱՄԱՆՈՐՅԱ ՎԻԿՏՈՐԻՆԱ", s:"30 հարց, չորս պատասխան, 15 վայրկյան"},
+  {id:"g5", ic:"🤫", t:"ԳՈՒՇԱԿԻՐ ԲԱՌԸ", s:"Բացատրիր գաղտնի բառը 30 վայրկյանում"},
+  {id:"g6", ic:"🕵️", t:"ԳԱՂՏՆԻ ԱՌԱՔԵԼՈՒԹՅՈՒՆ", s:"Յուրաքանչյուրին՝ իր գաղտնի առաքելությունը"},
+  {id:"g7", ic:"🔮", t:"2027 ԹՎԱԿԱՆԻ ԿԱՆԽԱՏԵՍՈՒՄՆԵՐ", s:"Կախարդական բյուրեղյա գունդը խոսում է"},
+  {id:"lb", ic:"🏆", t:"ՄԻԱՎՈՐՆԵՐԻ ԱՂՅՈՒՍԱԿ", s:"Ով է առաջատարը"},
+  {id:"final", ic:"👑", t:"ՄԵԾ ԵԶՐԱՓԱԿԻՉ", s:"Պարգևատրման արարողություն", red:true},
+];
+const TITLES = {title:"", opening:"Բացման արարողություն", hub:"Ընտրիր խաղը"};
+GAMES.forEach(g => TITLES[g.id] = g.t);
+
+/* ====================== STATE ====================== */
+const KEY = "secret-santa-2026-v1";
+const shuffled = (n) => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function fresh(){
+  return {v:1, scores:Array(N).fill(0), cur:0, bag:[], screen:"title", sound:true, music:true, started:false,
+    g1:{chOrder:shuffled(CHALLENGES.length), chI:0, last:null, ch:null, bag:[]},
+    g2:{order:shuffled(QUESTIONS.length), i:0},
+    g3:{items:shuffled(GIFTS.length), opened:{}},
+    g4:{order:shuffled(QUIZ.length), i:0, answered:false, opts:null},
+    g5:{order:shuffled(WORDS.length), i:0},
+    g6:{seen:[], done:[]},
+    g7:{shown:[]},
+    final:{step:0}};
+}
+let S = fresh();
+function load(){ try { const raw = localStorage.getItem(KEY); if (!raw) return false; const o = JSON.parse(raw); if (o && o.v === 1 && Array.isArray(o.scores) && o.scores.length === N){ S = Object.assign(fresh(), o); return true; } } catch {} return false; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+const hasSaved = load();
+
+/* ====================== HELPERS ====================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const av = (i, size) => `<span class="av" style="width:${size}px;height:${size}px;background:${PEOPLE[i].c}">${PEOPLE[i].e}</span>`;
+const who = (i) => `<span class="who">${av(i, 84)}${esc(PEOPLE[i].n)}</span>`;
+function fairPick(bagKey, holder){ // everyone once before repeating
+  const h = holder || S;
+  if (!h[bagKey] || !h[bagKey].length) h[bagKey] = shuffled(N);
+  return h[bagKey].shift();
+}
+function setCur(i){ S.cur = ((i % N) + N) % N; save(); renderRibbon(); renderPeople(); if (hooks.onCur) hooks.onCur(); }
+function addPts(i, p, silent){
+  S.scores[i] += p; save(); renderRibbon();
+  if (!silent){ toast((p > 0 ? "+" : "−") + Math.abs(p) + " · " + PEOPLE[i].n, p < 0); p > 0 ? Snd.ding() : Snd.buzz(); }
+  if (S.screen === "lb") render();
+}
+function toast(text, neg){ const t = document.createElement("div"); t.className = "toast" + (neg ? " neg" : ""); t.textContent = text; $("stage").appendChild(t); setTimeout(() => t.remove(), 1900); }
+let hooks = {};
+
+/* ====================== AUDIO (synthesised, no files) ====================== */
+const Snd = (() => {
+  let ctx = null, master = null, musicGain = null, musicTimer = null, noiseBuf = null;
+  const init = () => {
+    if (!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = .7; master.connect(ctx.destination);
+      musicGain = ctx.createGain(); musicGain.gain.value = .12; musicGain.connect(master);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return true;
+  };
+  const ok = () => S.sound && init();
+  function tone(f, t, dur, type, vol, dest){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(t, dur, vol, freq, q){
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 2000; f.Q.value = q || 1;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  const N_ = {C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,G3:196,C3:130.81,F3:174.61};
+  // Jingle Bells (traditional, public domain)
+  const MEL = [["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",.5],["E4",4],
+    ["F4",1],["F4",1],["F4",1.5],["F4",.5],["F4",1],["E4",1],["E4",1],["E4",.5],["E4",.5],["E4",1],["D4",1],["D4",1],["E4",1],["D4",2],["G4",2],
+    ["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",.5],["E4",4],
+    ["F4",1],["F4",1],["F4",1.5],["F4",.5],["F4",1],["E4",1],["E4",1],["E4",.5],["E4",.5],["G4",1],["G4",1],["F4",1],["D4",1],["C4",4]];
+  let playing = false;
+  function playLoop(){
+    if (!ctx || !S.music || !S.sound){ playing = false; return; }
+    const beat = .3; let t = ctx.currentTime + .1;
+    MEL.forEach(([n, b]) => { tone(N_[n] * 2, t, b * beat * .9, "triangle", .5, musicGain); tone(N_[n] * 4, t, .25, "sine", .12, musicGain); t += b * beat; });
+    for (let k = 0; k < 32; k++) tone([N_.C3, N_.G3, N_.F3, N_.G3][k % 4], ctx.currentTime + .1 + k * beat * 2, beat * 1.8, "sine", .35, musicGain);
+    const total = MEL.reduce((a, [, b]) => a + b, 0) * beat;
+    musicTimer = setTimeout(playLoop, total * 1000 + 600);
+  }
+  return {
+    unlock(){ if (S.sound) init(); },
+    music(on){
+      if (on && playing) return;
+      clearTimeout(musicTimer); musicTimer = null;
+      if (!on){ if (playing && musicGain){ musicGain.disconnect(); musicGain = ctx.createGain(); musicGain.gain.value = .12; musicGain.connect(master); } playing = false; return; }
+      if (S.sound && init()){ playing = true; playLoop(); }
+    },
+    duck(on){ if (musicGain && ctx) musicGain.gain.setTargetAtTime(on ? .03 : .12, ctx.currentTime, .3); },
+    ding(){ if (!ok()) return; const t = ctx.currentTime; tone(880, t, .5, "sine", .3); tone(1320, t + .09, .7, "sine", .25); },
+    buzz(){ if (!ok()) return; const t = ctx.currentTime; tone(140, t, .55, "sawtooth", .18); tone(110, t, .55, "square", .08); },
+    tick(hi){ if (!ok()) return; tone(hi ? 1500 : 1000, ctx.currentTime, .06, "square", .08); },
+    click(){ if (!ok()) return; tone(2200, ctx.currentTime, .03, "square", .05); },
+    whoosh(){ if (!ok()) return; const t = ctx.currentTime; for (let i = 0; i < 6; i++) noise(t + i * .05, .3, .12, 600 + i * 500, .7); },
+    applause(sec){ if (!ok()) return; const t = ctx.currentTime, d = sec || 3; for (let i = 0; i < d * 90; i++){ const tt = t + Math.random() * d; noise(tt, .05 + Math.random() * .05, .06 * (1 - (tt - t) / d / 1.4), 1200 + Math.random() * 2600, 1.5); } },
+    drumroll(sec){ if (!ok()) return; const t = ctx.currentTime, d = sec || 2.5; for (let x = 0; x < d; x += .045) noise(t + x, .06, .05 + .12 * (x / d), 900, .8); noise(t + d, .6, .5, 300, .5); tone(80, t + d, .6, "sine", .5); },
+    fanfare(){ if (!ok()) return; const t = ctx.currentTime; [[N_.C4,0],[N_.E4,.15],[N_.G4,.3],[N_.C5,.45]].forEach(([f, d]) => tone(f, t + d, .5, "sawtooth", .12));
+      [N_.C4, N_.E4, N_.G4, N_.C5].forEach(f => tone(f, t + .7, 1.6, "sawtooth", .08)); [N_.C4, N_.E4, N_.G4, N_.C5].forEach(f => tone(f * 2, t + .7, 1.6, "triangle", .06)); },
+    chime(){ if (!ok()) return; const t = ctx.currentTime; for (let i = 0; i < 9; i++) tone(1200 + Math.random() * 1800, t + i * .07, .9, "sine", .08); },
+    boom(){ if (!ok()) return; const t = ctx.currentTime; noise(t, .9, .35, 220, .4); noise(t + .05, .5, .12, 3000, .5); },
+    spinTick(){ if (!ok()) return; tone(1800, ctx.currentTime, .025, "square", .06); },
+  };
+})();
+
+/* ====================== FX (confetti, fireworks, sparkles) ====================== */
+const FX = (() => {
+  const cv = $("fx"), cx = cv.getContext("2d"); let P = [], running = false;
+  const cols = ["#ffe7a3","#d9b25c","#e0334f","#3fd18a","#ffffff","#7fd6ff"];
+  function loop(){
+    cx.clearRect(0, 0, 1920, 1080);
+    P = P.filter(p => p.life > 0);
+    for (const p of P){
+      p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; p.life--; p.a += p.va;
+      const al = Math.min(1, p.life / 40);
+      cx.globalAlpha = al; cx.fillStyle = p.c;
+      if (p.type === "conf"){ cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); cx.restore(); }
+      else { cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 6.283); cx.fill(); if (p.type === "spark"){ cx.globalAlpha = al * .3; cx.beginPath(); cx.arc(p.x, p.y, p.s * 3, 0, 6.283); cx.fill(); } }
+    }
+    cx.globalAlpha = 1;
+    if (P.length) requestAnimationFrame(loop); else running = false;
+  }
+  const go = () => { if (!running){ running = true; requestAnimationFrame(loop); } };
+  return {
+    confetti(n){ for (let i = 0; i < (n || 260); i++) P.push({type:"conf", x:Math.random() * 1920, y:-20 - Math.random() * 400, vx:(Math.random() - .5) * 6, vy:Math.random() * 4 + 2, g:.08, drag:.995, s:Math.random() * 8 + 6, a:Math.random() * 6, va:(Math.random() - .5) * .3, c:cols[i % cols.length], life:300 + Math.random() * 120}); go(); },
+    burst(x, y, n, col){ for (let i = 0; i < (n || 120); i++){ const a = Math.random() * 6.283, sp = Math.random() * 9 + 3; P.push({type:"spark", x, y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, g:.09, drag:.97, s:Math.random() * 2.5 + 1.5, a:0, va:0, c:col || cols[Math.floor(Math.random() * cols.length)], life:70 + Math.random() * 50}); } go(); },
+    fireworks(count){ for (let k = 0; k < (count || 6); k++) setTimeout(() => { FX.burst(260 + Math.random() * 1400, 150 + Math.random() * 400, 140, cols[k % cols.length]); Snd.boom(); }, k * 450); },
+    sparkle(x, y, r, n){ for (let i = 0; i < (n || 80); i++){ const a = Math.random() * 6.283, d = Math.random() * r; P.push({type:"spark", x:x + Math.cos(a) * d, y:y + Math.sin(a) * d, vx:(Math.random() - .5) * 1.5, vy:-Math.random() * 2 - .5, g:-.01, drag:.99, s:Math.random() * 2 + 1, a:0, va:0, c:Math.random() < .7 ? "#ffe7a3" : "#ffffff", life:60 + Math.random() * 60}); } go(); },
+  };
+})();
+
+/* ====================== TIMER ====================== */
+const T = {total:15, left:15, running:false, iv:null, onEnd:null, el:null};
+function timerHTML(sec, huge){ return `<div class="timer${huge ? " huge" : ""}" id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="rgba(0,0,0,.45)" stroke="rgba(217,178,92,.25)" stroke-width="7"/><circle id="tArc" cx="50" cy="50" r="45" fill="none" stroke="#ffe7a3" stroke-width="7" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg><div class="num" id="tNum">${sec}</div></div>`; }
+function timerSetup(sec, onEnd){ timerStop(); T.total = sec; T.left = sec; T.onEnd = onEnd || null; timerDraw(); }
+function timerDraw(){
+  const n = $("tNum"), arc = $("tArc"), box = $("timer"); if (!n) return;
+  n.textContent = Math.ceil(T.left); arc.setAttribute("stroke-dashoffset", 282.7 * (1 - T.left / T.total));
+  arc.setAttribute("stroke", T.left <= 5 ? "#ff5a6e" : "#ffe7a3"); box.classList.toggle("low", T.left <= 5 && T.left > 0);
+}
+function timerStart(){
+  if (!$("timer") || T.running || T.left <= 0) return;
+  T.running = true; let last = performance.now(), lastSec = Math.ceil(T.left);
+  T.iv = setInterval(() => {
+    const now = performance.now(); T.left = Math.max(0, T.left - (now - last) / 1000); last = now;
+    const s = Math.ceil(T.left); if (s !== lastSec){ lastSec = s; if (s > 0) Snd.tick(s <= 5); }
+    timerDraw();
+    if (T.left <= 0){ timerStop(); Snd.buzz(); if (T.onEnd) T.onEnd(); }
+  }, 100);
+}
+function timerStop(){ clearInterval(T.iv); T.running = false; }
+function timerReset(){ timerStop(); T.left = T.total; timerDraw(); }
+
+/* ====================== PRIVACY FLOW ====================== */
+function privacy(personIdx, label, secret, onDone){
+  const box = $("privacy"); box.hidden = false; Snd.duck(true);
+  const step1 = () => {
+    box.innerHTML = `<div class="card"><div class="label">Գաղտնի պահ</div>
+      <div class="mega h-l">🤫 Բոլորը նայեք այլ կողմ</div>
+      <div class="sub">Գաղտնիքը կտեսնի միայն <b style="color:var(--gold-hi)">${esc(PEOPLE[personIdx].n)}</b>-ը։</div>
+      <div class="sub" style="font-size:26px">Հաղորդավար, եթե այս էկրանն արտացոլվում է հեռուստացույցին, հիմա ժամանակավորապես անջատիր արտացոլումը կամ HDMI մալուխը, հետո սեղմիր «Պատրաստ եմ»։</div>
+      <div class="row"><button class="btn gold" id="pvReady" type="button">Պատրաստ եմ</button><button class="btn ghost" id="pvCancel" type="button">Չեղարկել</button></div></div>`;
+    $("pvReady").onclick = step2; $("pvCancel").onclick = close;
+  };
+  const step2 = () => {
+    box.innerHTML = `<div class="card"><div class="label">${esc(label)} · ${esc(PEOPLE[personIdx].n)}</div>
+      <div class="secretbox hidden-s" id="pvSecret">${esc(secret)}</div>
+      <div class="row"><button class="btn holdbtn" id="pvHold" type="button">👁 Սեղմիր և պահիր՝ տեսնելու համար</button>
+      <button class="btn ghost" id="pvFive" type="button">Ցույց տալ 5 վայրկյան</button></div>
+      <button class="btn green" id="pvDone" type="button">Թաքցնել և շարունակել</button></div>`;
+    const sec = $("pvSecret"), show = () => sec.classList.remove("hidden-s"), hide = () => sec.classList.add("hidden-s");
+    const h = $("pvHold");
+    h.addEventListener("pointerdown", e => { e.preventDefault(); show(); });
+    ["pointerup","pointerleave","pointercancel"].forEach(ev => h.addEventListener(ev, hide));
+    h.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter"){ e.preventDefault(); show(); } });
+    h.addEventListener("keyup", hide);
+    let to; $("pvFive").onclick = () => { show(); clearTimeout(to); to = setTimeout(hide, 5000); };
+    $("pvDone").onclick = () => { clearTimeout(to); step3(); };
+  };
+  const step3 = () => {
+    box.innerHTML = `<div class="card"><div class="mega h-m">Գաղտնիքը թաքցված է 🔒</div>
+      <div class="sub">Հիմա կարող ես նորից միացնել հեռուստացույցի արտացոլումը։</div>
+      <button class="btn gold" id="pvBack" type="button">Վերադառնալ շոուին</button></div>`;
+    $("pvBack").onclick = () => { close(); if (onDone) onDone(); };
+  };
+  const close = () => { box.hidden = true; box.innerHTML = ""; Snd.duck(false); };
+  step1();
+}
+
+/* ====================== MODAL ====================== */
+function confirmBox(text, yes, onYes){
+  const m = $("modal"); m.hidden = false;
+  m.innerHTML = `<div class="card" style="text-align:center;display:flex;flex-direction:column;gap:26px;align-items:center;max-width:1000px">
+    <div class="mega h-m">${esc(text)}</div><div class="sub">Բոլոր միավորներն ու խաղերի առաջընթացը կջնջվեն։</div>
+    <div class="row"><button class="btn" id="mYes" type="button">${esc(yes)}</button><button class="btn ghost" id="mNo" type="button">Ոչ, շարունակել</button></div></div>`;
+  $("mNo").onclick = () => { m.hidden = true; }; $("mYes").onclick = () => { m.hidden = true; onYes(); };
+  $("mNo").focus();
+}
+
+/* ====================== RIBBON & HOST CONSOLE ====================== */
+function renderRibbon(){
+  $("ribbon").innerHTML = PEOPLE.map((p, i) => `<div class="chip${i === S.cur ? " cur" : ""}">${av(i, 48)}<span class="nm">${esc(p.n)}</span><span class="pt">${S.scores[i]}</span></div>`).join("");
+  $("ribbon").hidden = ["title","opening","final"].includes(S.screen);
+}
+function renderPeople(){
+  $("hPeople").innerHTML = PEOPLE.map((p, i) => `<button class="hb${i === S.cur ? " on" : ""}" data-p="${i}" type="button">${esc(p.n)}</button>`).join("");
+}
+function renderHostToggles(){
+  $("hSound").textContent = S.sound ? "🔊 Ձայն" : "🔇 Ձայն"; $("hSound").classList.toggle("on", S.sound);
+  $("hMusic").textContent = S.music ? "🎵 Երաժշտություն" : "🎵 Անջատված"; $("hMusic").classList.toggle("on", S.music);
+}
+function initHost(){
+  const sel = $("hGame");
+  sel.innerHTML = `<option value="hub">Խաղերի ցանկ</option>` + GAMES.map(g => `<option value="${g.id}">${esc(g.t)}</option>`).join("") + `<option value="opening">Բացման արարողություն</option>`;
+  sel.onchange = () => go(sel.value);
+  $("hPeople").onclick = e => { const b = e.target.closest("[data-p]"); if (b){ Snd.click(); setCur(+b.dataset.p); } };
+  $("hNext").onclick = () => { Snd.click(); setCur(S.cur + 1); };
+  $("hRand").onclick = () => { Snd.drumroll(1); setCur(fairPick("bag")); };
+  document.querySelectorAll("[data-pts]").forEach(b => b.onclick = () => addPts(S.cur, +b.dataset.pts));
+  $("hTStart").onclick = timerStart; $("hTPause").onclick = timerStop; $("hTReset").onclick = timerReset;
+  $("hSkip").onclick = () => { if (hooks.skip){ Snd.whoosh(); hooks.skip(); } };
+  $("hSound").onclick = () => { S.sound = !S.sound; save(); renderHostToggles(); Snd.music(S.sound && S.music); if (S.sound) Snd.ding(); };
+  $("hMusic").onclick = () => { S.music = !S.music; save(); renderHostToggles(); Snd.music(S.music); };
+  $("hFull").onclick = toggleFull;
+  $("hReset").onclick = () => confirmBox("Վստա՞հ ես, որ ուզում ես սկսել նորից", "Այո, սկսել նորից", () => { timerStop(); const keep = {sound:S.sound, music:S.music}; S = Object.assign(fresh(), keep); save(); go("title"); });
+  $("hHide").onclick = () => setHost(false);
+  $("showHost").onclick = () => setHost(true);
+  renderPeople(); renderHostToggles();
+}
+function setHost(show){ $("host").classList.toggle("hide", !show); $("showHost").hidden = show; }
+function toggleFull(){
+  const el = document.documentElement;
+  try {
+    if (!document.fullscreenElement){ const fn = el.requestFullscreen || el.webkitRequestFullscreen; const pr = fn ? fn.call(el) : null; if (!fn) throw 0; if (pr && pr.catch) pr.catch(() => toast("Լիաէկրանը հասանելի չէ", true)); }
+    else { document.exitFullscreen(); } }
+  catch { toast("Լիաէկրանը հասանելի չէ", true); }
+}
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,select,textarea")) return;
+  if (e.key === "h" || e.key === "H"){ setHost($("host").classList.contains("hide")); }
+  else if (e.key === "f" || e.key === "F"){ toggleFull(); }
+  else if (e.key === "m" || e.key === "M"){ $("hSound").click(); }
+});
+
+/* ====================== ROUTER ====================== */
+function go(screen){ timerStop(); if (hooks.cleanup) hooks.cleanup(); hooks = {}; S.screen = screen; save(); Snd.duck(false); render(); $("hGame").value = ["title"].includes(screen) ? "hub" : screen; }
+function render(){
+  $("nowTitle").textContent = TITLES[S.screen] || "";
+  renderRibbon();
+  const m = $("main"); m.innerHTML = ""; const sec = document.createElement("section"); sec.className = "screen"; m.appendChild(sec);
+  (SCREENS[S.screen] || SCREENS.hub)(sec);
+}
+const backBtn = () => `<button class="btn ghost" data-go="hub" type="button">◂ Խաղերի ցանկ</button>`;
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b){ Snd.whoosh(); go(b.dataset.go); } });
+
+/* ====================== SCREENS ====================== */
+const SCREENS = {};
+
+SCREENS.title = (el) => {
+  el.innerHTML = `
+    <div class="sub" style="letter-spacing:.3em;color:var(--gold);font-weight:800">28 ՆՈՅԵՄԲԵՐԻ 2026</div>
+    <div class="mega h-xl">SECRET SANTA 2026</div>
+    <div class="mega h-l">ԱՄԱՆՈՐՅԱ ՄԵԾ ՇՈՈՒ</div>
+    <div class="sub">7 մասնակից · 7 խաղ · 1 հաղթող</div>
+    <div class="row">
+      <button class="btn gold" id="tOpen" type="button">▶ Բացման արարողություն</button>
+      ${S.started ? `<button class="btn green" id="tCont" type="button">Շարունակել պահված խաղը</button>` : `<button class="btn ghost" id="tSkip" type="button">Անցնել խաղերին</button>`}
+    </div>
+    <div class="disclaim">Լավագույնն է բացել լիաէկրան ռեժիմով (F ստեղն)։ Վահանակը թաքցնելու համար՝ H։</div>`;
+  $("tOpen").onclick = () => { Snd.unlock(); Snd.music(S.music); go("opening"); };
+  const c = $("tCont") || $("tSkip"); c.onclick = () => { Snd.unlock(); Snd.music(S.music); S.started = true; go("hub"); };
+};
+
+SCREENS.opening = (el) => {
+  Snd.unlock(); Snd.duck(true);
+  el.innerHTML = `
+    <div class="mega h-l" id="opW" style="opacity:0">Բարի գալուստ 2026 թվականի ամանորյա մեծ շոու</div>
+    <div class="namecards" id="opCards">${PEOPLE.map((p, i) => `<div class="ncard">${av(i, 80)}${esc(p.n)}</div>`).join("")}</div>
+    <div class="mega h-m" id="opHost" style="opacity:0">Շոուի հաղորդավար՝ Հրանտ</div>
+    <div class="row" id="opBtns"><button class="btn ghost" id="opSkip" type="button">Բաց թողնել</button></div>`;
+  const timers = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  hooks.cleanup = () => timers.forEach(clearTimeout);
+  at(200, () => { $("opW").classList.add("fade-up"); $("opW").style.opacity = 1; Snd.fanfare(); FX.confetti(120); });
+  const cards = el.querySelectorAll(".ncard");
+  cards.forEach((c, i) => at(2800 + i * 1350, () => { c.classList.add("show"); Snd.applause(1.2); const r = c.getBoundingClientRect(), sr = $("stage").getBoundingClientRect(), k = 1920 / sr.width; FX.sparkle((r.left - sr.left + r.width / 2) * k, (r.top - sr.top + r.height / 2) * k, 110, 60); }));
+  const finish = () => { $("opHost").classList.add("fade-up"); $("opHost").style.opacity = 1; Snd.applause(3); Snd.fanfare(); FX.fireworks(4); FX.confetti(240);
+    $("opBtns").innerHTML = `<button class="btn gold" id="opStart" type="button">Սկսել շոուն</button>`;
+    $("opStart").onclick = () => { S.started = true; Snd.duck(false); go("hub"); }; $("opStart").focus(); };
+  at(12600, finish);
+  $("opSkip").onclick = () => { timers.forEach(clearTimeout); $("opW").style.opacity = 1; cards.forEach(c => c.classList.add("show")); finish(); };
+};
+
+SCREENS.hub = (el) => {
+  el.innerHTML = `<div class="hub">${GAMES.map(g => `<button class="tile${g.red ? " red" : ""}" data-go="${g.id}" type="button"><span class="ic">${g.ic}</span><span><b>${esc(g.t)}</b><span>${esc(g.s)}</span></span></button>`).join("")}</div>`;
+};
+
+/* ---------- GAME 1: wheel ---------- */
+SCREENS.g1 = (el) => {
+  const g = S.g1;
+  el.innerHTML = `<div class="split">
+      <div class="wheelwrap"><div class="pointer"></div><canvas id="wheel" width="1320" height="1320"></canvas><div class="hubcap">🎄</div></div>
+      <div class="side" id="g1side"></div></div>`;
+  const cv = $("wheel"), cx = cv.getContext("2d"), seg = Math.PI * 2 / N;
+  let rot = g.rot || 0;
+  const cols = ["#a3122a","#0e5a3c","#c6952e","#7a0d20","#1f6b4c","#b5831f","#5e0716"];
+  function draw(){
+    cx.clearRect(0, 0, 1320, 1320); cx.save(); cx.translate(660, 660); cx.rotate(rot);
+    for (let i = 0; i < N; i++){
+      cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, 650, i * seg, (i + 1) * seg); cx.closePath();
+      cx.fillStyle = cols[i]; cx.fill(); cx.strokeStyle = "#ffe7a3"; cx.lineWidth = 6; cx.stroke();
+      cx.save(); cx.rotate(i * seg + seg / 2); cx.textAlign = "right"; cx.textBaseline = "middle";
+      cx.fillStyle = "#fff6e2"; cx.font = "900 64px 'Noto Serif Armenian', serif"; cx.shadowColor = "rgba(0,0,0,.6)"; cx.shadowBlur = 8;
+      cx.fillText(PEOPLE[i].n, 590, 0); cx.font = "56px sans-serif"; cx.fillText(PEOPLE[i].e, 200, 0); cx.restore();
+    }
+    for (let i = 0; i < 28; i++){ cx.save(); cx.rotate(i * Math.PI * 2 / 28); cx.beginPath(); cx.arc(632, 0, 9, 0, 6.283); cx.fillStyle = i % 2 ? "#ffe7a3" : "#ffffff"; cx.fill(); cx.restore(); }
+    cx.restore();
+  }
+  draw();
+  function side(){
+    const s = $("g1side");
+    if (g.last == null){ s.innerHTML = `<div class="mega h-m">Պտտիր անիվը</div><div class="sub">Յուրաքանչյուրը խաղալու է մեկ անգամ, մինչև որևէ մեկը կրկնվի։</div><button class="btn gold" id="spin" type="button">🎡 Պտտել անիվը</button>${backBtn()}`; }
+    else {
+      s.innerHTML = `${who(g.last)}<div class="card"><div class="label">Մարտահրավեր</div><div class="text" style="font-size:42px">${esc(CHALLENGES[g.ch])}</div></div>
+        <div class="row"><button class="btn green" id="g1ok" type="button">Կատարեց +10</button><button class="btn ghost" id="g1no" type="button">Չկատարեց</button></div>
+        <div class="row"><button class="btn gold" id="spin" type="button">🎡 Նորից պտտել</button>${backBtn()}</div>`;
+      $("g1ok").onclick = () => { addPts(g.last, 10); Snd.applause(2); FX.confetti(140); $("g1ok").disabled = $("g1no").disabled = true; };
+      $("g1no").onclick = () => { Snd.buzz(); $("g1ok").disabled = $("g1no").disabled = true; };
+    }
+    $("spin").onclick = spin;
+  }
+  function nextChallenge(){ const c = g.chOrder[g.chI % g.chOrder.length]; g.chI++; if (g.chI % g.chOrder.length === 0) g.chOrder = shuffled(CHALLENGES.length); return c; }
+  let spinning = false;
+  function spin(){
+    if (spinning) return; spinning = true; $("spin").disabled = true;
+    const target = fairPick("bag", g);
+    const start = rot, centre = target * seg + seg / 2;
+    let end = -Math.PI / 2 - centre; while (end < start) end += Math.PI * 2; end += Math.PI * 2 * 6;
+    const dur = 5200, t0 = performance.now(); let lastIdx = -1;
+    Snd.whoosh();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      rot = start + (end - start) * e; draw();
+      const idx = Math.floor((((-Math.PI / 2 - rot) % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2) / seg);
+      if (idx !== lastIdx){ lastIdx = idx; Snd.spinTick(); }
+      if (k < 1) requestAnimationFrame(step);
+      else { rot = end % (Math.PI * 2); g.rot = rot; g.last = target; g.ch = nextChallenge(); spinning = false; save(); setCur(target); Snd.fanfare(); FX.burst(560, 470, 160); side(); }
+    };
+    requestAnimationFrame(step);
+  }
+  hooks.skip = () => { if (g.last != null){ g.ch = nextChallenge(); save(); side(); } };
+  side();
+};
+
+/* ---------- GAME 2: sing or answer ---------- */
+SCREENS.g2 = (el) => {
+  const g = S.g2;
+  const q = () => QUESTIONS[g.order[g.i % g.order.length]];
+  function base(){
+    el.innerHTML = `${who(S.cur)}
+      <div class="card big"><div class="label">Հարց ${(g.i % QUESTIONS.length) + 1} / ${QUESTIONS.length}</div><div class="text">${esc(q())}</div></div>
+      <div class="row"><button class="btn green" id="g2a" type="button">💬 Պատասխանել</button><button class="btn" id="g2s" type="button">🎤 Երգել</button></div>
+      <div class="row"><button class="btn ghost" id="g2n" type="button">Հաջորդ մասնակից և հարց ▸</button>${backBtn()}</div>`;
+    $("g2a").onclick = answer; $("g2s").onclick = sing; $("g2n").onclick = next;
+  }
+  function answer(){
+    Snd.ding();
+    el.innerHTML = `${who(S.cur)}<div class="card big"><div class="label">Պատասխանում է</div><div class="text">${esc(q())}</div></div>
+      <div class="row"><button class="btn green" id="g2ok" type="button">Լավ պատասխան +5</button><button class="btn ghost" id="g2n" type="button">Հաջորդը ▸</button>${backBtn()}</div>`;
+    $("g2ok").onclick = () => { addPts(S.cur, 5); Snd.applause(1.5); $("g2ok").disabled = true; };
+    $("g2n").onclick = next;
+  }
+  function sing(){
+    Snd.duck(true);
+    el.innerHTML = `${who(S.cur)}<div class="mega h-m">🎤 Երգում է՝ 15 վայրկյան</div>${timerHTML(15, true)}
+      <div class="row"><button class="btn green" id="g2ok" type="button">Հիանալի երգեց +10</button><button class="btn ghost" id="g2n" type="button">Հաջորդը ▸</button>${backBtn()}</div>`;
+    timerSetup(15, () => { Snd.applause(3); FX.confetti(160); Snd.duck(false); });
+    timerStart();
+    $("g2ok").onclick = () => { addPts(S.cur, 10); Snd.applause(2); FX.confetti(120); $("g2ok").disabled = true; };
+    $("g2n").onclick = next;
+  }
+  function next(){ g.i++; if (g.i % QUESTIONS.length === 0) g.order = shuffled(QUESTIONS.length); save(); timerStop(); Snd.duck(false); Snd.whoosh(); setCur(S.cur + 1); base(); }
+  hooks.skip = () => { g.i++; save(); timerStop(); base(); };
+  hooks.onCur = () => { if (!T.running) base(); };
+  base();
+};
+
+/* ---------- GAME 3: secret gifts ---------- */
+SCREENS.g3 = (el) => {
+  const g = S.g3;
+  const boxCols = [["#a3122a","#d9b25c"],["#0e5a3c","#e0334f"],["#c6952e","#a3122a"],["#5e0716","#ffe7a3"],["#1f6b4c","#ffe7a3"],["#7a0d20","#3fd18a"],["#b5831f","#0e5a3c"]];
+  function grid(){
+    const all = Object.keys(g.opened).length === 7;
+    el.innerHTML = `<div class="sub">${all ? "Բոլոր տուփերը բացված են 🎉" : `Տուփ է ընտրում՝ <b style="color:var(--gold-hi)">${esc(PEOPLE[S.cur].n)}</b>`}</div>
+      <div class="gifts">${[0,1,2,3,4,5,6].map(b => { const o = g.opened[b], [c1, c2] = boxCols[b];
+        return `<button class="gift${o ? " open" : ""}" data-box="${b}" type="button" ${o ? "disabled" : ""} aria-label="Նվեր ${b + 1}">
+          <div class="lid" style="background:${c1};box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)"></div>
+          <div class="bx" style="background:${c1}"></div><div class="rib" style="background:${c2}"></div><div class="bow">🎀</div>
+          <div class="no">${b + 1}</div>${o ? `<div class="who-op">${esc(PEOPLE[o.who].n)}</div>` : ""}</button>`; }).join("")}</div>
+      <div class="row" style="margin-top:40px">${backBtn()}</div>`;
+    el.querySelectorAll(".gift:not(.open)").forEach(b => b.onclick = () => open(+b.dataset.box, b));
+  }
+  function open(b, btn){
+    const item = GIFTS[g.items[b]];
+    g.opened[b] = {who:S.cur}; save();
+    btn.classList.add("open"); Snd.drumroll(1.2);
+    setTimeout(() => { Snd.chime(); FX.burst(170 + 1580 * (b + .5) / 7, 520, 150); reveal(b, item); }, 1300);
+  }
+  function reveal(b, item){
+    const p = g.opened[b].who;
+    el.innerHTML = `${who(p)}<div class="card big"><div class="label">Նվեր ${b + 1} · ${esc(item.t)}</div><div class="text">${esc(item.d)}</div></div>
+      <div class="row">${item.kind === "bonus" ? `<button class="btn green" id="g3p" type="button">Ավելացնել +${item.pts}</button>` :
+        `<button class="btn green" id="g3p" type="button">Կատարեց +${item.pts}</button><button class="btn ghost" id="g3n" type="button">Չկատարեց</button>`}
+      <button class="btn gold" id="g3b" type="button">Վերադառնալ տուփերին</button></div>`;
+    $("g3p").onclick = () => { addPts(p, item.pts); FX.confetti(160); Snd.applause(2); $("g3p").disabled = true; if ($("g3n")) $("g3n").disabled = true; };
+    if ($("g3n")) $("g3n").onclick = () => { Snd.buzz(); $("g3p").disabled = $("g3n").disabled = true; };
+    $("g3b").onclick = () => { setCur(S.cur + 1); grid(); };
+  }
+  hooks.onCur = () => { if (el.querySelector(".gifts")) grid(); };
+  grid();
+};
+
+/* ---------- GAME 4: quiz ---------- */
+SCREENS.g4 = (el) => {
+  const g = S.g4;
+  function q(){ return QUIZ[g.order[g.i % QUIZ.length]]; }
+  function build(){
+    const [text, opts] = q();
+    if (!g.opts) g.opts = shuffled(4);
+    g.answered = false; save();
+    el.innerHTML = `<div class="split" style="align-items:center">
+        <div class="side" style="flex:none">${timerHTML(15)}<div class="sub" style="font-size:26px">Հարց ${(g.i % QUIZ.length) + 1} / ${QUIZ.length}</div></div>
+        <div class="side">${who(S.cur)}<div class="card" style="width:100%"><div class="text" style="font-size:46px">${esc(text)}</div></div></div></div>
+      <div class="answers">${g.opts.map((oi, k) => `<button class="ans" data-oi="${oi}" type="button"><span class="k">${"ԱԲԳԴ"[k]}</span><span>${esc(opts[oi])}</span></button>`).join("")}</div>
+      <div class="row"><button class="btn gold" id="g4n" type="button">Հաջորդ հարց ▸</button>${backBtn()}</div>`;
+    el.querySelectorAll(".ans").forEach(b => b.onclick = () => pick(+b.dataset.oi));
+    $("g4n").onclick = next;
+    timerSetup(15, () => pick(-1)); timerStart();
+  }
+  function pick(oi){
+    if (g.answered) return; g.answered = true; timerStop(); save();
+    el.querySelectorAll(".ans").forEach(b => { const v = +b.dataset.oi; if (v === 0) b.classList.add("ok"); else if (v === oi) b.classList.add("bad"); else b.classList.add("dim"); b.disabled = true; });
+    if (oi === 0){ addPts(S.cur, 10); Snd.applause(2); FX.confetti(180); }
+    else { Snd.buzz(); toast(oi === -1 ? "Ժամանակն ավարտվեց" : "Սխալ պատասխան", true); }
+  }
+  function next(){ g.i++; g.opts = null; if (g.i % QUIZ.length === 0) g.order = shuffled(QUIZ.length); save(); Snd.whoosh(); setCur(S.cur + 1); build(); }
+  hooks.skip = () => { g.i++; g.opts = null; save(); build(); };
+  hooks.onCur = () => { if (!g.answered){ const w = el.querySelector(".who"); if (w) w.outerHTML = who(S.cur); } };
+  build();
+};
+
+/* ---------- GAME 5: guess the word ---------- */
+SCREENS.g5 = (el) => {
+  const g = S.g5;
+  const word = () => WORDS[g.order[g.i % WORDS.length]];
+  function base(){
+    el.innerHTML = `${who(S.cur)}
+      <div class="card big"><div class="label">Ինչպես խաղալ</div><div class="text" style="font-size:40px">${esc(PEOPLE[S.cur].n)}-ը գաղտնի կտեսնի բառը և 30 վայրկյանում կբացատրի այն՝ առանց բառն ասելու։ Մյուսները գուշակում են։</div></div>
+      <div class="row"><button class="btn gold" id="g5show" type="button">🤫 Ցույց տալ բառը գաղտնի</button>${backBtn()}</div>`;
+    $("g5show").onclick = () => privacy(S.cur, "Գաղտնի բառ", word(), play);
+  }
+  function play(){
+    el.innerHTML = `${who(S.cur)}<div class="mega h-m">Բացատրիր բառը՝ առանց այն ասելու</div>${timerHTML(30, true)}
+      <div class="row"><button class="btn green" id="g5ok" type="button">Գուշակեցին +10</button><button class="btn ghost" id="g5no" type="button">Չգուշակեցին</button></div>
+      <div class="row"><button class="btn gold" id="g5n" type="button">Հաջորդ մասնակից ▸</button>${backBtn()}</div>`;
+    timerSetup(30, () => toast("Ժամանակն ավարտվեց", true)); timerStart();
+    $("g5ok").onclick = () => { timerStop(); addPts(S.cur, 10); FX.confetti(160); Snd.applause(2); revealAfter(); };
+    $("g5no").onclick = () => { timerStop(); Snd.buzz(); revealAfter(); };
+    $("g5n").onclick = next;
+  }
+  function revealAfter(){ $("g5ok").disabled = $("g5no").disabled = true; const c = document.createElement("div"); c.className = "card"; c.innerHTML = `<div class="label">Բառն էր</div><div class="text">${esc(word())}</div>`; el.insertBefore(c, el.querySelector(".row")); }
+  function next(){ g.i++; if (g.i % WORDS.length === 0) g.order = shuffled(WORDS.length); save(); timerStop(); setCur(S.cur + 1); base(); }
+  hooks.skip = () => { g.i++; save(); timerStop(); base(); };
+  hooks.onCur = () => { if (!T.running) base(); };
+  base();
+};
+
+/* ---------- GAME 6: secret missions ---------- */
+SCREENS.g6 = (el) => {
+  const g = S.g6;
+  function grid(){
+    el.innerHTML = `<div class="sub">Հաղորդավարը յուրաքանչյուրին գաղտնի ցույց է տալիս իր առաքելությունը։ Կատարողը ստանում է 20 միավոր։</div>
+      <div class="hub" style="grid-template-columns:repeat(4,1fr)">${PEOPLE.map((p, i) => {
+        const seen = g.seen.includes(i), done = g.done.includes(i);
+        return `<div class="tile" style="flex-direction:column;align-items:center;text-align:center;cursor:default;gap:12px">${av(i, 76)}<b>${esc(p.n)}</b>
+          <span>${done ? "✅ Կատարված է" : seen ? "🔒 Առաքելությունը ստացել է" : "Դեռ չի ստացել"}</span>
+          <div class="row" style="gap:10px"><button class="hb" data-m="${i}" type="button">🤫 Ցույց տալ</button>${seen && !done ? `<button class="hb on" data-d="${i}" type="button">Կատարեց +20</button>` : ""}</div></div>`; }).join("")}
+        <div class="tile" style="justify-content:center;cursor:default">${backBtn()}</div></div>`;
+    el.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const i = +b.dataset.m; setCur(i); privacy(i, "Գաղտնի առաքելություն", MISSIONS[i], () => { if (!g.seen.includes(i)) g.seen.push(i); save(); grid(); }); });
+    el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const i = +b.dataset.d; g.done.push(i); save(); addPts(i, 20); FX.confetti(160); Snd.applause(2); grid(); });
+  }
+  grid();
+};
+
+/* ---------- GAME 7: crystal ball ---------- */
+SCREENS.g7 = (el) => {
+  const g = S.g7;
+  el.innerHTML = `<div class="split">
+      <div class="ballwrap" id="ball"><div class="ball"></div><div class="stand"></div></div>
+      <div class="side" id="g7side"></div></div>`;
+  function side(text, p){
+    $("g7side").innerHTML = `${p != null ? who(p) : `<div class="mega h-m">Ո՞ւմ ապագան նայենք</div>`}
+      ${text ? `<div class="card"><div class="label">Կանխատեսում 2027-ի համար</div><div class="text" style="font-size:40px">${esc(text)}</div></div>` : ""}
+      <div class="row" style="gap:12px">${PEOPLE.map((q, i) => `<button class="hb${g.shown.includes(i) ? "" : " on"}" data-pr="${i}" type="button" style="font-size:24px">${esc(q.n)}</button>`).join("")}</div>
+      <div class="disclaim">Կանխատեսումները միայն զվարճանքի համար են ✨</div>${backBtn()}`;
+    $("g7side").querySelectorAll("[data-pr]").forEach(b => b.onclick = () => predict(+b.dataset.pr));
+  }
+  let busy = false;
+  function predict(i){
+    if (busy) return; busy = true; setCur(i);
+    $("ball").classList.add("active"); Snd.chime(); Snd.drumroll(2.2);
+    $("g7side").innerHTML = `${who(i)}<div class="mega h-m">Գունդը նայում է ապագային…</div>`;
+    const iv = setInterval(() => FX.sparkle(570, 380, 200, 25), 120);
+    setTimeout(() => { clearInterval(iv); $("ball").classList.remove("active"); if (!g.shown.includes(i)) g.shown.push(i); save();
+      Snd.chime(); FX.sparkle(570, 380, 260, 200); FX.burst(570, 380, 120, "#ffe7a3"); side(PREDICTIONS[i], i); busy = false; }, 2600);
+  }
+  side();
+};
+
+/* ---------- Leaderboard ---------- */
+function ranking(){ return [...Array(N).keys()].sort((a, b) => S.scores[b] - S.scores[a] || a - b); }
+SCREENS.lb = (el) => {
+  const r = ranking();
+  el.innerHTML = `<div class="lb">${r.map((i, k) => `<div class="lbrow${k === 0 && S.scores[i] > 0 ? " first" : ""}"><span class="rk">${k + 1}</span>${av(i, 64)}<span class="nm">${esc(PEOPLE[i].n)}</span>
+      <span class="adj"><button class="hb red" data-a="${i}:-5" type="button">−5</button><button class="hb red" data-a="${i}:-1" type="button">−1</button><button class="hb" data-a="${i}:1" type="button">+1</button><button class="hb" data-a="${i}:5" type="button">+5</button><button class="hb" data-a="${i}:10" type="button">+10</button></span>
+      <span class="pt">${S.scores[i]}</span></div>`).join("")}</div><div class="row">${backBtn()}</div>`;
+  el.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const [i, p] = b.dataset.a.split(":").map(Number); addPts(i, p); });
+};
+
+/* ---------- Grand final ---------- */
+SCREENS.final = (el) => {
+  const f = S.final, r = ranking();
+  const trophy = `<svg class="trophy" viewBox="0 0 200 220" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#d9b25c"/><stop offset="1" stop-color="#7d5a18"/></linearGradient></defs>
+    <path d="M50 20h100v40c0 40-22 70-50 70S50 100 50 60z" fill="url(#tg)"/><path d="M50 35H22c0 30 14 48 34 52M150 35h28c0 30-14 48-34 52" fill="none" stroke="url(#tg)" stroke-width="10"/>
+    <rect x="88" y="128" width="24" height="36" fill="url(#tg)"/><rect x="55" y="164" width="90" height="22" rx="4" fill="url(#tg)"/><rect x="40" y="186" width="120" height="26" rx="5" fill="#5e0716" stroke="#d9b25c" stroke-width="4"/>
+    <polygon points="100,40 107,58 126,58 111,70 117,88 100,77 83,88 89,70 74,58 93,58" fill="#fff6e2"/></svg>`;
+  const pod = (place, idx) => `<div class="pod p${place}" id="pod${place}"><div class="nm">${esc(PEOPLE[idx].n)}</div>${av(idx, 70)}<div class="pt">${S.scores[idx]} միավոր</div><div class="blk">${place}</div></div>`;
+  function draw(){
+    const s = f.step;
+    if (s === 0){
+      el.innerHTML = `<div class="mega h-xl">ՄԵԾ ԵԶՐԱՓԱԿԻՉ</div><div class="sub">Պարգևատրման արարողություն։ Կհայտարարենք արդյունքները՝ յոթերորդից մինչև առաջին տեղ։</div>
+        <div class="row"><button class="btn gold" id="fN" type="button">🥁 Սկսել պարգևատրումը</button>${backBtn()}</div>`;
+    } else if (s <= 4){
+      const shown = []; for (let k = 1; k <= s; k++) shown.push(r[7 - k]);
+      el.innerHTML = `<div class="mega h-m">${8 - s}-րդ տեղ</div>${who(r[7 - s])}<div class="mega h-l">${S.scores[r[7 - s]]} միավոր</div>
+        <div class="lowranks">${shown.map(i => `<div class="lbrow"><span class="rk">${r.indexOf(i) + 1}</span>${av(i, 48)}<span class="nm">${esc(PEOPLE[i].n)}</span><span class="pt">${S.scores[i]}</span></div>`).join("")}</div>
+        <div class="row"><button class="btn gold" id="fN" type="button">${s < 4 ? "Հաջորդ տեղը ▸" : "Եռյակը ▸"}</button></div>`;
+      Snd.applause(2);
+    } else if (s <= 7){
+      el.innerHTML = `<div class="mega h-m" id="fHead">${s === 5 ? "Երրորդ տեղ" : s === 6 ? "Երկրորդ տեղ" : "Եվ հաղթողն է…"}</div>
+        <div class="podium">${pod(2, r[1])}${pod(1, r[0])}${pod(3, r[2])}</div>
+        <div class="row"><button class="btn gold" id="fN" type="button">${s < 7 ? "Հաջորդը ▸" : "Ցույց տալ հաղթողին 👑"}</button></div>`;
+      const reveal = (p) => $("pod" + p).classList.add("show");
+      if (s >= 6) reveal(3); if (s >= 7) reveal(2);
+      Snd.drumroll(2);
+      setTimeout(() => { const p = s === 5 ? 3 : s === 6 ? 2 : 1; reveal(p); Snd.applause(3); if (p === 1){ Snd.fanfare(); FX.fireworks(6); FX.confetti(300); $("fHead").textContent = "Հաղթող"; } }, 2100);
+    } else if (s === 8){
+      const w = r[0];
+      el.innerHTML = `${trophy}<div class="sub" style="letter-spacing:.3em;color:var(--gold);font-weight:800">SECRET SANTA 2026-Ի ՀԱՂԹՈՂ</div>
+        <div class="mega winner">${esc(PEOPLE[w].n)}</div><div class="mega h-m">${S.scores[w]} միավոր</div>
+        <div class="row"><button class="btn gold" id="fN" type="button">Ավարտել շոուն ▸</button></div>`;
+      Snd.fanfare(); Snd.applause(5); FX.fireworks(10); FX.confetti(400);
+      hooks.fwIv = setInterval(() => FX.fireworks(2), 3000); hooks.cleanup = () => clearInterval(hooks.fwIv);
+    } else {
+      el.innerHTML = `<div class="mega h-l">Շնորհակալություն այս անմոռանալի օրվա համար։<br>Կհանդիպենք 2027 թվականին։</div>
+        <div class="sub">SECRET SANTA 2026 · ԱՄԱՆՈՐՅԱ ՄԵԾ ՇՈՈՒ · Հաղորդավար՝ Հրանտ</div>
+        <div class="row"><button class="btn ghost" id="fR" type="button">↺ Կրկնել պարգևատրումը</button>${backBtn()}</div>`;
+      FX.confetti(300); Snd.applause(4);
+      $("fR").onclick = () => { f.step = 0; save(); draw(); };
+    }
+    const n = $("fN"); if (n) n.onclick = () => { clearInterval(hooks.fwIv); f.step++; save(); draw(); };
+  }
+  draw();
+};
+
+/* ====================== DECOR & BOOT ====================== */
+function bulbs(){
+  const b = $("bulbs"), cols = ["#e0334f","#ffe7a3","#3fd18a","#7fd6ff","#ffb347"];
+  let h = ""; for (let i = 0; i < 46; i++){ const c = cols[i % cols.length]; h += `<i style="left:${i * 35}px;background:${c};color:${c};animation-delay:${(i * .13) % 1.8}s"></i>`; }
+  b.innerHTML = h;
+}
+function snow(){
+  const cv = $("snow"), cx = cv.getContext("2d"); let W, H, F = [];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rs = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; F = Array.from({length:reduce ? 40 : 170}, () => ({x:Math.random() * W, y:Math.random() * H, r:Math.random() * 2.4 + .6, s:Math.random() * .8 + .3, w:Math.random() * 6})); };
+  rs(); addEventListener("resize", rs);
+  const d = () => { cx.clearRect(0, 0, W, H); cx.fillStyle = "rgba(255,255,255,.8)";
+    for (const f of F){ f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .4; if (f.y > H){ f.y = -4; f.x = Math.random() * W; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+    if (!reduce) requestAnimationFrame(d); };
+  d();
+}
+function fit(){ const s = Math.min(innerWidth / 1920, innerHeight / 1080); $("stage").style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener("resize", fit);
+
+fit(); bulbs(); snow(); initHost();
+if (S.screen === "opening") S.screen = "hub";
+if (!S.started && S.screen !== "title") S.screen = "title";
+render();
+$("hGame").value = S.screen === "title" ? "hub" : S.screen;
+document.addEventListener("pointerdown", () => { Snd.unlock(); if (S.started && S.music && S.sound) Snd.music(true); });
+})();
+</script>
