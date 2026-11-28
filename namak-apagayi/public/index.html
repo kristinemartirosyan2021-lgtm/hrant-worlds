@@ -216,7 +216,7 @@ footer{margin-top:36px;text-align:center;color:var(--snow-soft);font-size:.8rem}
 
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow">Ժամանակի պարկուճ · 11 մասնակից</div>
+    <div class="eyebrow">Ժամանակի պարկուճ · 8 մասնակից</div>
     <h1><span class="tree-emoji" aria-hidden="true">🎄</span> ՆԱՄԱԿ ԱՊԱԳԱՅԻ ԻՆՁ</h1>
     <div class="dateline">Ամսաթիվ՝ <b>28.11.2026</b></div>
     <p class="lede">Գրիր նամակ այն մարդուն, ով կլինես մեկ տարի անց։ Նամակը կկնքվի ոսկե կնիքով և կբացվի միայն 2027 թվականի նոյեմբերի 28-ին։</p>
@@ -345,7 +345,7 @@ footer{margin-top:36px;text-align:center;color:var(--snow-soft);font-size:.8rem}
       <!-- FULL -->
       <section id="fullView" class="view" hidden>
         <div class="panel" style="text-align:center">
-          <h2>Բոլոր 11 նամակներն արդեն կնքված են</h2>
+          <h2>Բոլոր 8 նամակներն արդեն կնքված են</h2>
           <p>Պարկուճը փակ է։ Կհանդիպենք 2027 թվականի նոյեմբերի 28-ին։ 🎄</p>
         </div>
       </section>
@@ -392,7 +392,7 @@ footer{margin-top:36px;text-align:center;color:var(--snow-soft);font-size:.8rem}
           <div class="row"><input class="inp-dark" type="password" id="adminToken" autocomplete="current-password" aria-label="Ադմինիստրատորի գաղտնաբառ"><button class="btn btn-gold" id="adminGo" type="button">Մուտք</button></div>
         </div>
         <div id="adminBody" hidden>
-          <div class="tally"><div class="tally-num" id="adminCount">—</div><div class="small">կնքված նամակ 11-ից</div></div>
+          <div class="tally"><div class="tally-num" id="adminCount">—</div><div class="small">կնքված նամակ 8-ից</div></div>
           <p style="margin-top:12px">Մինչև 28.11.2027 վահանակը ցույց է տալիս միայն նամակների քանակը։ Բովանդակությունը գաղտնագրված է յուրաքանչյուր մասնակցի բանալիով և հասանելի չէ նաև քեզ։</p>
           <div class="btn-row" style="justify-content:flex-start"><button class="btn btn-ghost" id="adminBackup" type="button">Ներբեռնել բոլոր նամակների գաղտնագրված պատճենը</button></div>
         </div>
@@ -437,7 +437,7 @@ footer{margin-top:36px;text-align:center;color:var(--snow-soft);font-size:.8rem}
 
 /* ================= constants ================= */
 const OPEN_AT = Date.UTC(2027, 10, 27, 20, 0, 0); // 28.11.2027 00:00 Երևանի ժամանակով (UTC+4)
-const MAX = 11;
+const MAX = 8;
 const ARTIFACT_URL = "https://claude.ai/artifact/NnxiFgwFxB2AWdWSvChChg";
 const MODE = (window.NAMAK_BACKEND === "http") ? "http" : "artifact";
 const FIELDS = [
@@ -638,7 +638,7 @@ function renderFacts(){
   ];
   if (MODE === "http"){
     items.push(["Սերվերային կողպեք։", " Սերվերը հրաժարվում է վերադարձնել որևէ նամակ մինչև 28.11.2027-ը՝ ստուգելով իր սեփական ժամացույցը։"]);
-    items.push(["Սահմանափակում։", " Սերվերն ընդունում է առավելագույնը 11 նամակ։"]);
+    items.push(["Սահմանափակում։", " Սերվերն ընդունում է առավելագույնը 8 նամակ։"]);
   } else {
     items.push(["Ընդհանուր պահոց։", " Նամակները պահվում են Claude Artifacts-ի ընդհանուր տվյալների բազայում։ Յուրաքանչյուր մասնակից կարող է գրել միայն իր նամակը, և ոչ ոք չի կարող փոխել կամ ջնջել ուրիշինը։"]);
     items.push(["Բացման ամսաթիվ։", " Էջը նամակը բացում է միայն 28.11.2027-ից հետո՝ ստուգելով պահոցի սերվերի ժամանակը։ Այս տարբերակում ամսաթվի ստուգումը կատարում է էջը, ոչ թե սերվերը։"]);
@@ -706,7 +706,7 @@ async function onSeal(e){
   } catch (x){
     const c = x && x.code;
     err.textContent =
-      c === "full" ? "Բոլոր 11 տեղերն արդեն զբաղված են։ Նամակը չպահպանվեց։" :
+      c === "full" ? "Բոլոր 8 տեղերն արդեն զբաղված են։ Նամակը չպահպանվեց։" :
       c === "exists" ? "Այս նամակն արդեն պահպանված է։" :
       c === "locked" ? "Պարկուճն արդեն փակ է։" :
       c === "invalid_argument" ? "Քո հաշիվը նամակ պահելու թույլտվություն չունի։ Խնդրիր կայքի հեղինակին քեզ հրավիրել որպես մասնակից։ Նամակը չպահպանվեց։" :

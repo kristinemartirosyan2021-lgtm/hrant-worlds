@@ -1,6 +1,6 @@
 # 🎄 ՆԱՄԱԿ ԱՊԱԳԱՅԻ ԻՆՁ
 
-Digital Christmas time capsule for 11 participants. Each person writes a letter on their own phone
+Digital Christmas time capsule for 8 participants. Each person writes a letter on their own phone
 on 28.11.2026. It is sealed and can be opened only on **28.11.2027** (00:00 Yerevan time).
 
 One page (`index.html`) runs in two modes.
@@ -12,7 +12,7 @@ One page (`index.html`) runs in two modes.
 | Who can write | claude.ai accounts the owner shared the artifact with | anyone with the link |
 | Letter privacy | encrypted on the phone with the participant's key, plus per-person access rules | encrypted on the phone, plus optional SERVER_KEY layer |
 | Date lock | page checks the store's server clock (client-side check) | **server refuses to return letters before the date** |
-| 11-letter limit | checked by the page | enforced by the server |
+| 8-letter limit | checked by the page | enforced by the server |
 | Admin | artifact owner sees count + encrypted backup | `/#admin` + ADMIN_TOKEN: count + encrypted backup |
 
 ## Privacy model (both modes)
@@ -41,7 +41,7 @@ Netlify Blobs needs no extra setup on Netlify.
 API (`netlify/functions/api.mjs`):
 
 * `GET /api/status`: count, max, server time
-* `POST /api/seal {id, payload}`: stores ciphertext (`id` = SHA-256 of the participant key; 409 if it exists, 403 when 11 are stored, 423 after the opening date)
+* `POST /api/seal {id, payload}`: stores ciphertext (`id` = SHA-256 of the participant key; 409 if it exists, 403 when 8 are stored, 423 after the opening date)
 * `POST /api/open {id}`: **423 before 28.11.2027**, then returns the ciphertext
 * `GET /api/admin`, `GET /api/admin/backup`: `Authorization: Bearer ADMIN_TOKEN`
 

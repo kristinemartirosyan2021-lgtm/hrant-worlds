@@ -3,14 +3,14 @@
 // The browser encrypts every letter with the participant's own secret key before
 // sending it, so this server only ever sees ciphertext. On top of that it:
 //   * refuses to return any letter before 28.11.2027 00:00 Yerevan time (server clock),
-//   * accepts at most 11 letters, one per secret key, and never lets one be overwritten,
+//   * accepts at most 8 letters, one per secret key, and never lets one be overwritten,
 //   * optionally wraps every stored blob again with SERVER_KEY (AES-256-GCM),
 //   * gives the administrator (ADMIN_TOKEN) only the count and an encrypted backup.
 import { getStore } from "@netlify/blobs";
 import { createCipheriv, createDecipheriv, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 
 const OPEN_AT = Date.UTC(2027, 10, 27, 20, 0, 0); // 28.11.2027 00:00 UTC+4
-const MAX = 11;
+const MAX = 8;
 const MAX_FIELD = 12000;
 
 const json = (status, body) => new Response(JSON.stringify(body), {
