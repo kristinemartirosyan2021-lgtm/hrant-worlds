@@ -1,0 +1,927 @@
+<title>Նամակ ապագայի ինձ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600&family=Noto+Serif+Armenian:wght@500;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* Layout: a single centred column, like a letter on a winter table. Hero with lights and countdown,
+   then the ivory letter sheet, flanked by the tree and gifts on wide screens. One deliberate dark look. */
+:root{
+  --night:#07160f;        /* page ground: deep pine night */
+  --pine:#0f2a1d;         /* panels */
+  --pine-2:#184131;       /* raised panels, tree */
+  --gold:#d6ad55;         /* lines, accents */
+  --gold-hi:#f4dc95;      /* glow, highlights */
+  --berry:#b5212f;        /* ribbons, ornaments, errors */
+  --berry-hi:#e2475a;
+  --ivory:#f7efdc;        /* letter paper */
+  --ivory-2:#ebdfc3;
+  --ink:#2b1c10;          /* writing on paper */
+  --ink-soft:#6c5540;
+  --snow:#eef3ee;         /* text on dark */
+  --snow-soft:#b9c9bd;
+  --ok:#7fcf9a;
+  --f-display:"Noto Serif Armenian","Sylfaen","Times New Roman",serif;
+  --f-body:"Noto Sans Armenian","Arial Unicode MS","Segoe UI",system-ui,sans-serif;
+  --r:14px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #1d4a35 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 110%, #3a0f16 0%, transparent 55%),
+    var(--night);
+  color:var(--snow);
+  font-family:var(--f-body);
+  font-size:16px; line-height:1.6;
+  min-height:100vh; overflow-x:hidden;
+}
+#snow,#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow{z-index:0}
+#confetti{z-index:60}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px}
+
+/* ---------- lights ---------- */
+.lights{position:relative;z-index:2;height:56px;margin-top:calc(-1 * env(safe-area-inset-top, 0px));padding-top:env(safe-area-inset-top, 0px);overflow:hidden}
+.lights svg{display:block;width:100%;height:56px}
+.bulb{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1;filter:drop-shadow(0 0 6px currentColor)}50%{opacity:.45;filter:none}}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;padding-block:28px 12px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2.1rem,7vw,4.4rem);line-height:1.08;margin:.35em 0 .2em;
+  letter-spacing:.02em;text-wrap:balance;
+  background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 55%,#a7802f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 18px rgba(214,173,85,.25))}
+h1 .tree-emoji{-webkit-text-fill-color:initial;color:initial;filter:none}
+.dateline{font-family:var(--f-display);font-size:1.1rem;color:var(--snow)}
+.dateline b{color:var(--gold-hi);font-weight:700;font-variant-numeric:tabular-nums}
+.lede{max-width:60ch;margin:14px auto 0;color:var(--snow-soft);text-wrap:balance}
+
+.countdown{margin:26px auto 0;display:inline-flex;flex-direction:column;align-items:center;gap:10px}
+.cd-label{font-size:.85rem;color:var(--snow-soft)}
+.cd-grid{display:grid;grid-template-columns:repeat(4,minmax(64px,1fr));gap:10px}
+.cd-cell{background:linear-gradient(180deg,rgba(24,65,49,.9),rgba(15,42,29,.9));border:1px solid rgba(214,173,85,.35);border-radius:12px;padding:10px 6px 8px;min-width:0}
+.cd-num{font-family:var(--f-display);font-weight:700;font-size:clamp(1.5rem,5.5vw,2.3rem);line-height:1;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.cd-unit{font-size:.75rem;color:var(--snow-soft);margin-top:4px}
+.clock-note{font-size:.75rem;color:var(--snow-soft);opacity:.8}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:1fr minmax(0,640px) 1fr;gap:24px;align-items:start;margin-top:28px}
+.side{min-width:0;display:flex;justify-content:center;position:sticky;top:calc(24px + env(safe-area-inset-top, 0px))}
+@media (max-width:980px){.side{position:static}}
+.side svg{width:100%;max-width:260px;height:auto}
+.center{min-width:0}
+@media (max-width:980px){
+  .stage{grid-template-columns:1fr;gap:12px}
+  .side.left{order:-1}
+  .side.left svg{max-width:150px}
+  .side.right{display:none}
+}
+.orn{animation:glow 3s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.55}}
+.star{transform-origin:130px 34px;animation:starpulse 3.2s ease-in-out infinite}
+@keyframes starpulse{0%,100%{filter:drop-shadow(0 0 6px #f4dc95)}50%{filter:drop-shadow(0 0 18px #f4dc95)}}
+
+/* ---------- notice ---------- */
+.notice{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:.92rem;background:rgba(15,42,29,.9);border:1px solid rgba(214,173,85,.35);color:var(--snow)}
+.notice.err{border-color:rgba(226,71,90,.6);background:rgba(60,12,18,.85)}
+.notice.ok{border-color:rgba(127,207,154,.5)}
+
+/* ---------- letter sheet ---------- */
+.sheet{position:relative;background:
+   repeating-linear-gradient(180deg,transparent 0 31px,rgba(108,85,64,.13) 31px 32px),
+   linear-gradient(160deg,var(--ivory),var(--ivory-2));
+  color:var(--ink);border-radius:6px;padding:34px clamp(18px,5vw,44px) 30px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(214,173,85,.5),0 0 0 7px rgba(15,42,29,.9),0 0 0 8px rgba(214,173,85,.45);
+  transition:transform .7s cubic-bezier(.6,-.2,.3,1.2),opacity .5s}
+.sheet::before{content:"";position:absolute;inset:10px;border:1px solid rgba(181,33,47,.25);border-radius:3px;pointer-events:none}
+.sheet h2{font-family:var(--f-display);font-weight:800;font-size:clamp(1.35rem,4.4vw,1.9rem);text-align:center;margin:0;color:#7a1520;text-wrap:balance}
+.sheet .sheet-date{text-align:center;font-family:var(--f-display);color:var(--ink-soft);margin:4px 0 22px;font-variant-numeric:tabular-nums}
+form{display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:var(--f-display);font-weight:700;font-size:1.02rem;color:var(--ink)}
+.field input,.field textarea{
+  font:inherit;font-size:1.05rem;color:var(--ink);background:rgba(255,255,255,.45);
+  border:0;border-bottom:1.5px solid rgba(108,85,64,.45);border-radius:6px 6px 0 0;padding:10px 12px;width:100%;
+  transition:background .2s,border-color .2s,box-shadow .2s;resize:vertical}
+.field textarea{min-height:84px;line-height:1.55}
+.field input:focus,.field textarea:focus{outline:none;background:rgba(255,255,255,.8);border-bottom-color:var(--berry);box-shadow:0 2px 0 0 var(--berry)}
+.field .count{align-self:flex-end;font-size:.72rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.form-err{color:#8f1522;font-size:.9rem;min-height:1.2em;margin:0;text-align:center}
+
+.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;border:0;padding:12px 22px;transition:transform .15s,box-shadow .2s,filter .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible{outline:3px solid var(--gold-hi);outline-offset:3px}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn[disabled]{cursor:not-allowed;filter:grayscale(.6) brightness(.8)}
+.btn-seal{align-self:center;font-family:var(--f-display);font-size:1.15rem;padding:15px 34px;color:#fff7e0;
+  background:linear-gradient(180deg,#d33645 0%,#9e1a27 100%);
+  box-shadow:0 10px 24px -8px rgba(181,33,47,.8),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 2px rgba(214,173,85,.8)}
+.btn-seal:not([disabled]):hover{filter:brightness(1.08);box-shadow:0 14px 30px -8px rgba(181,33,47,.95),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 2px var(--gold-hi),0 0 24px rgba(244,220,149,.35)}
+.btn-gold{color:#2b1c10;background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 6px 18px -8px rgba(214,173,85,.8)}
+.btn-ghost{color:var(--snow);background:transparent;box-shadow:inset 0 0 0 1.5px rgba(214,173,85,.6)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--gold-hi);color:var(--gold-hi)}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+/* ---------- envelope ---------- */
+.seal-view{text-align:center}
+.env-stage{position:relative;width:min(340px,86vw);aspect-ratio:3/2;max-width:100%;margin:30px auto 10px;perspective:900px}
+.env-back{position:absolute;inset:0;background:linear-gradient(180deg,#7d1420,#5c0e17);border-radius:6px;box-shadow:0 30px 50px -20px rgba(0,0,0,.8)}
+.env-paper{position:absolute;left:7%;right:7%;top:-55%;height:95%;background:linear-gradient(160deg,var(--ivory),var(--ivory-2));border-radius:3px;
+  box-shadow:0 4px 10px rgba(0,0,0,.25);transition:top 1s cubic-bezier(.5,0,.3,1);padding:14px;display:flex;flex-direction:column;gap:8px}
+.env-paper i{display:block;height:2px;background:rgba(108,85,64,.25);border-radius:2px}
+.env-front{position:absolute;inset:0;border-radius:6px;background:linear-gradient(180deg,#a11b29,#86151f);
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);z-index:2}
+.env-front::after{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,50% 48%,100% 100%);background:rgba(0,0,0,.12)}
+.env-flap{position:absolute;left:0;right:0;top:0;height:58%;z-index:3;transform-origin:50% 0;transform:rotateX(180deg);
+  transition:transform .9s cubic-bezier(.6,0,.3,1);backface-visibility:visible}
+.env-flap::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#b8202f,#8f1622);clip-path:polygon(0 0,100% 0,50% 100%);
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.env-seal{position:absolute;left:50%;top:58%;width:30%;aspect-ratio:1;z-index:4;transform:translate(-50%,-50%) scale(2.4);opacity:0;
+  transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.env-seal svg{width:100%;height:100%}
+.env-stage.s1 .env-paper{top:8%}
+.env-stage.s2 .env-flap{transform:rotateX(0deg)}
+.env-stage.s3 .env-seal{transform:translate(-50%,-50%) scale(1);opacity:1}
+.env-stage.s4{animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.env-glow{position:absolute;inset:-30%;background:radial-gradient(closest-side,rgba(244,220,149,.35),transparent);opacity:0;transition:opacity 1s;z-index:-1}
+.env-stage.s3 .env-glow{opacity:1}
+
+.success{opacity:0;transform:translateY(12px);transition:opacity .8s,transform .8s}
+.success.show{opacity:1;transform:none}
+.success-msg{font-family:var(--f-display);font-weight:700;font-size:clamp(1.25rem,4.4vw,1.7rem);line-height:1.45;color:var(--gold-hi);max-width:30ch;margin:10px auto 18px;text-wrap:balance}
+
+.key-card{max-width:520px;margin:0 auto;text-align:left;background:linear-gradient(180deg,rgba(24,65,49,.95),rgba(15,42,29,.95));border:1px solid rgba(214,173,85,.5);border-radius:var(--r);padding:18px}
+.key-card h3{margin:0 0 6px;font-family:var(--f-display);color:var(--gold-hi);font-size:1.1rem}
+.key-card p{margin:0 0 12px;color:var(--snow-soft);font-size:.92rem}
+.key{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:clamp(1.05rem,4.6vw,1.45rem);letter-spacing:.08em;text-align:center;
+  background:var(--night);border:1px dashed var(--gold);border-radius:10px;padding:12px 8px;color:var(--gold-hi);user-select:all;word-break:break-all;margin-bottom:12px}
+.small{font-size:.82rem;color:var(--snow-soft)}
+
+/* ---------- panels ---------- */
+.panel{background:linear-gradient(180deg,rgba(24,65,49,.82),rgba(15,42,29,.88));border:1px solid rgba(214,173,85,.3);border-radius:var(--r);padding:20px clamp(16px,4vw,26px);backdrop-filter:blur(4px)}
+.panel h2{font-family:var(--f-display);font-size:1.25rem;margin:0 0 10px;color:var(--gold-hi);text-wrap:balance}
+.panel p{margin:0 0 10px;color:var(--snow-soft)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.tally{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tally-num{font-family:var(--f-display);font-weight:800;font-size:2.4rem;color:var(--gold-hi);font-variant-numeric:tabular-nums;line-height:1}
+.seats{display:flex;gap:6px;flex-wrap:wrap}
+.seat{width:22px;height:16px;border-radius:3px;border:1px solid rgba(214,173,85,.55);position:relative;background:transparent}
+.seat::after{content:"";position:absolute;left:0;right:0;top:0;height:60%;clip-path:polygon(0 0,100% 0,50% 100%);border-bottom:1px solid rgba(214,173,85,.4)}
+.seat.on{background:var(--berry);border-color:var(--gold)}
+.seat.on::before{content:"";position:absolute;left:50%;top:55%;width:6px;height:6px;border-radius:50%;background:var(--gold-hi);transform:translate(-50%,-50%);box-shadow:0 0 6px var(--gold-hi);z-index:1}
+.share-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#qr{background:var(--ivory);padding:10px;border-radius:10px;width:160px;height:160px;flex:none}
+#qr img,#qr canvas{width:140px!important;height:140px!important;display:block}
+.link-text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;word-break:break-all;color:var(--snow);background:var(--night);border-radius:8px;padding:8px 10px;user-select:all;margin-bottom:10px}
+.share-main{flex:1;min-width:0}
+ul.facts{margin:0;padding-left:1.1em;color:var(--snow-soft);display:flex;flex-direction:column;gap:6px;font-size:.93rem}
+ul.facts b{color:var(--snow)}
+.admin{margin-top:18px;border-color:rgba(181,33,47,.55)}
+.admin .badge{display:inline-block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;background:var(--berry);color:#fff;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.inp-dark{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(214,173,85,.45);background:var(--night);color:var(--snow)}
+.inp-dark:focus{outline:2px solid var(--gold-hi);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row > .inp-dark{flex:1;min-width:0}
+
+/* opened letter */
+.opened .sheet{animation:unfold 1s cubic-bezier(.3,1.3,.5,1)}
+@keyframes unfold{from{transform:scaleY(.2) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.answer{margin:0 0 16px}
+.answer h4{margin:0 0 2px;font-family:var(--f-display);font-size:1rem;color:#7a1520}
+.answer p{margin:0;white-space:pre-wrap;font-size:1.05rem}
+
+footer{margin-top:36px;text-align:center;color:var(--snow-soft);font-size:.8rem}
+.view{animation:viewin .6s ease both}
+@keyframes viewin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="lights" aria-hidden="true"><svg id="lightsSvg" viewBox="0 0 1200 56" preserveAspectRatio="none"></svg></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Ժամանակի պարկուճ · 11 մասնակից</div>
+    <h1><span class="tree-emoji" aria-hidden="true">🎄</span> ՆԱՄԱԿ ԱՊԱԳԱՅԻ ԻՆՁ</h1>
+    <div class="dateline">Ամսաթիվ՝ <b>28.11.2026</b></div>
+    <p class="lede">Գրիր նամակ այն մարդուն, ով կլինես մեկ տարի անց։ Նամակը կկնքվի ոսկե կնիքով և կբացվի միայն 2027 թվականի նոյեմբերի 28-ին։</p>
+    <div class="countdown" role="timer" aria-live="off">
+      <div class="cd-label">Մինչև նամակների բացումը մնացել է</div>
+      <div class="cd-grid">
+        <div class="cd-cell"><div class="cd-num" id="cdD">—</div><div class="cd-unit">օր</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdH">—</div><div class="cd-unit">ժամ</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdM">—</div><div class="cd-unit">րոպե</div></div>
+        <div class="cd-cell"><div class="cd-num" id="cdS">—</div><div class="cd-unit">վայրկյան</div></div>
+      </div>
+      <div class="clock-note" id="clockNote">Ժամանակը ճշտվում է…</div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="side left" aria-hidden="true">
+      <svg viewBox="0 0 260 330" id="tree">
+        <defs>
+          <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#245a42"/><stop offset="1" stop-color="#0f2a1d"/></linearGradient>
+          <radialGradient id="og" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a95"/><stop offset="1" stop-color="#9e1a27"/></radialGradient>
+          <radialGradient id="ogg" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff1c2"/><stop offset="1" stop-color="#b98b33"/></radialGradient>
+        </defs>
+        <rect x="116" y="282" width="28" height="34" rx="3" fill="#4a2c17"/>
+        <polygon points="130,60 205,170 55,170" fill="url(#tg)"/>
+        <polygon points="130,110 225,235 35,235" fill="url(#tg)"/>
+        <polygon points="130,160 245,295 15,295" fill="url(#tg)"/>
+        <path d="M70 160 Q130 185 190 152" stroke="#d6ad55" stroke-width="2.5" fill="none" opacity=".8"/>
+        <path d="M52 225 Q130 255 208 218" stroke="#d6ad55" stroke-width="2.5" fill="none" opacity=".8"/>
+        <path d="M30 285 Q130 315 230 278" stroke="#d6ad55" stroke-width="2.5" fill="none" opacity=".8"/>
+        <g id="ornaments"></g>
+        <g class="star"><polygon points="130,14 138,34 160,35 143,48 149,69 130,57 111,69 117,48 100,35 122,34" fill="#f4dc95" stroke="#d6ad55" stroke-width="2"/></g>
+      </svg>
+    </div>
+
+    <main class="center" id="main">
+      <div id="notice" class="notice" hidden></div>
+
+      <!-- WRITE -->
+      <section id="writeView" class="view" hidden>
+        <article class="sheet" id="sheet">
+          <h2>🎄 ՆԱՄԱԿ ԱՊԱԳԱՅԻ ԻՆՁ</h2>
+          <div class="sheet-date">Ամսաթիվ՝ 28.11.2026</div>
+          <form id="letterForm" novalidate>
+            <div class="field">
+              <label for="f-name">Անուն</label>
+              <input id="f-name" name="name" maxlength="60" autocomplete="given-name" placeholder="Քո անունը">
+            </div>
+            <div class="field">
+              <label for="f-wish">Իմ ամենամեծ ցանկությունը՝</label>
+              <textarea id="f-wish" name="wish" maxlength="1500" rows="3"></textarea>
+              <span class="count" data-for="f-wish"></span>
+            </div>
+            <div class="field">
+              <label for="f-want">2027 թվականին ուզում եմ՝</label>
+              <textarea id="f-want" name="want" maxlength="1500" rows="3"></textarea>
+              <span class="count" data-for="f-want"></span>
+            </div>
+            <div class="field">
+              <label for="f-promise">Իմ խոստումն ինքս ինձ՝</label>
+              <textarea id="f-promise" name="promise" maxlength="1500" rows="3"></textarea>
+              <span class="count" data-for="f-promise"></span>
+            </div>
+            <div class="field">
+              <label for="f-predict">Իմ կանխատեսումը հաջորդ տարվա համար՝</label>
+              <textarea id="f-predict" name="predict" maxlength="1500" rows="3"></textarea>
+              <span class="count" data-for="f-predict"></span>
+            </div>
+            <p class="form-err" id="formErr" role="alert"></p>
+            <button class="btn btn-seal" id="sealBtn" type="submit" disabled>Փակել նամակը 🔒</button>
+          </form>
+        </article>
+      </section>
+
+      <!-- SEALING / SUCCESS -->
+      <section id="sealView" class="seal-view view" hidden>
+        <div class="env-stage" id="env">
+          <div class="env-glow"></div>
+          <div class="env-back"></div>
+          <div class="env-paper"><i style="width:60%"></i><i></i><i></i><i style="width:80%"></i><i></i><i style="width:45%"></i></div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <div class="env-seal">
+            <svg viewBox="0 0 100 100">
+              <defs>
+                <radialGradient id="wax" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#e0b75c"/><stop offset="1" stop-color="#8d6420"/></radialGradient>
+              </defs>
+              <path d="M50 3 C58 6 62 2 69 8 C76 12 82 10 86 18 C91 25 97 28 96 37 C97 45 100 50 96 58 C95 66 98 72 91 79 C86 86 84 92 75 93 C67 97 61 99 53 96 C45 99 38 97 31 93 C22 92 18 86 13 79 C6 73 6 66 5 58 C0 50 3 44 4 37 C3 28 9 24 14 18 C18 10 25 11 32 7 C39 1 43 5 50 3Z" fill="url(#wax)"/>
+              <circle cx="50" cy="50" r="31" fill="none" stroke="#8d6420" stroke-width="2.5" opacity=".7"/>
+              <circle cx="50" cy="50" r="27" fill="none" stroke="#fff2c4" stroke-width="1" opacity=".6"/>
+              <text x="50" y="56" text-anchor="middle" font-family="Noto Serif Armenian, serif" font-weight="800" font-size="24" fill="#6e4b14">Ն</text>
+              <text x="50" y="72" text-anchor="middle" font-family="Noto Sans Armenian, sans-serif" font-weight="600" font-size="9" fill="#6e4b14" letter-spacing="1">2027</text>
+            </svg>
+          </div>
+        </div>
+        <div class="success" id="success">
+          <p class="success-msg">Քո նամակը հաջողությամբ պահպանվել է։ Մենք կհանդիպենք 2027 թվականին։ 🎁</p>
+          <div class="key-card">
+            <h3>Քո գաղտնի բանալին</h3>
+            <p>Նամակը գաղտնագրված է այս բանալիով։ Պահիր այն ապահով տեղում (նկարիր էկրանը կամ պատճենիր)։ Առանց դրա նամակը հնարավոր չի լինի բացել, նույնիսկ ադմինիստրատորի համար։</p>
+            <div class="key" id="keyOut"></div>
+            <div class="btn-row">
+              <button class="btn btn-gold" id="copyKey" type="button">Պատճենել բանալին</button>
+              <button class="btn btn-ghost" id="dlBackup" type="button">Ներբեռնել գաղտնագրված պատճենը</button>
+            </div>
+            <p class="small" id="keyMsg" role="status" style="margin-top:10px;text-align:center"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALREADY SEALED -->
+      <section id="doneView" class="view" hidden>
+        <div class="panel" style="text-align:center">
+          <div class="env-stage s1 s2 s3 s4" style="width:min(220px,60vw)">
+            <div class="env-glow"></div><div class="env-back"></div><div class="env-front"></div><div class="env-flap"></div>
+            <div class="env-seal" id="doneSeal"></div>
+          </div>
+          <h2>Քո նամակն արդեն կնքված է</h2>
+          <p>Այն ապահով սպասում է քեզ։ Մենք կհանդիպենք 2027 թվականի նոյեմբերի 28-ին։ 🎁</p>
+          <p class="small">Պահիր գաղտնի բանալին. այն պետք կլինի նամակը բացելու համար։</p>
+          <div class="btn-row" id="doneBackupRow" hidden><button class="btn btn-ghost" id="dlBackup2" type="button">Ներբեռնել գաղտնագրված պատճենը</button></div>
+          <p class="small" id="doneMsg" role="status"></p>
+        </div>
+      </section>
+
+      <!-- FULL -->
+      <section id="fullView" class="view" hidden>
+        <div class="panel" style="text-align:center">
+          <h2>Բոլոր 11 նամակներն արդեն կնքված են</h2>
+          <p>Պարկուճը փակ է։ Կհանդիպենք 2027 թվականի նոյեմբերի 28-ին։ 🎄</p>
+        </div>
+      </section>
+
+      <!-- OPEN (after date) -->
+      <section id="openView" class="view" hidden>
+        <div class="panel" id="openPanel">
+          <h2>Եկավ բացման օրը 🎁</h2>
+          <p>Մուտքագրիր քո գաղտնի բանալին, որպեսզի բացես նամակը, որը գրել ես 2026 թվականի նոյեմբերի 28-ին։</p>
+          <div class="row">
+            <input class="inp-dark" id="openKey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Գաղտնի բանալի">
+            <button class="btn btn-gold" id="openBtn" type="button">Բացել նամակը</button>
+          </div>
+          <p class="small" style="margin-top:10px">Կամ բացիր նախկինում ներբեռնած գաղտնագրված պատճենից՝
+            <input type="file" id="openFile" accept=".json,application/json" style="max-width:100%;color:var(--snow-soft)"></p>
+          <p class="form-err" id="openErr" role="alert" style="color:var(--berry-hi)"></p>
+        </div>
+        <div id="openedLetter" class="opened" hidden></div>
+      </section>
+
+      <div class="grid2">
+        <section class="panel" aria-labelledby="tallyH">
+          <h2 id="tallyH">Կնքված նամակներ</h2>
+          <div class="tally"><div class="tally-num" id="tallyNum">—</div><div><div class="seats" id="seats"></div><div class="small" id="tallySub">Միանում ենք պահոցին…</div></div></div>
+        </section>
+        <section class="panel" aria-labelledby="shareH">
+          <h2 id="shareH">Կիսվել մասնակիցների հետ</h2>
+          <div class="share-box">
+            <div id="qr" aria-label="Կայքի QR կոդը"></div>
+            <div class="share-main">
+              <div class="link-text" id="shareLink">—</div>
+              <button class="btn btn-ghost" id="copyLink" type="button">Պատճենել հղումը</button>
+              <p class="small" id="shareMsg" role="status" style="margin-top:8px">Սկանավորիր QR կոդը հեռախոսի տեսախցիկով։</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel admin" id="adminPanel" hidden>
+        <span class="badge">Ադմինիստրատոր</span>
+        <h2>Ադմինիստրատորի վահանակ</h2>
+        <div id="adminLogin" hidden>
+          <p>Մուտքագրիր ադմինիստրատորի գաղտնաբառը։</p>
+          <div class="row"><input class="inp-dark" type="password" id="adminToken" autocomplete="current-password" aria-label="Ադմինիստրատորի գաղտնաբառ"><button class="btn btn-gold" id="adminGo" type="button">Մուտք</button></div>
+        </div>
+        <div id="adminBody" hidden>
+          <div class="tally"><div class="tally-num" id="adminCount">—</div><div class="small">կնքված նամակ 11-ից</div></div>
+          <p style="margin-top:12px">Մինչև 28.11.2027 վահանակը ցույց է տալիս միայն նամակների քանակը։ Բովանդակությունը գաղտնագրված է յուրաքանչյուր մասնակցի բանալիով և հասանելի չէ նաև քեզ։</p>
+          <div class="btn-row" style="justify-content:flex-start"><button class="btn btn-ghost" id="adminBackup" type="button">Ներբեռնել բոլոր նամակների գաղտնագրված պատճենը</button></div>
+        </div>
+        <p class="small" id="adminMsg" role="status" style="margin-top:10px"></p>
+      </section>
+
+      <section class="panel" style="margin-top:18px" aria-labelledby="howH">
+        <h2 id="howH">Ինչպես են պահվում նամակները</h2>
+        <ul class="facts" id="facts"></ul>
+      </section>
+    </main>
+
+    <div class="side right" aria-hidden="true">
+      <svg viewBox="0 0 260 200">
+        <g transform="translate(18,70)">
+          <rect x="0" y="30" width="120" height="100" rx="6" fill="#b5212f"/>
+          <rect x="-6" y="14" width="132" height="24" rx="5" fill="#cf3242"/>
+          <rect x="52" y="14" width="16" height="116" fill="#d6ad55"/>
+          <path d="M60 14 C40 -10 18 2 38 14 Z M60 14 C80 -10 102 2 82 14 Z" fill="#f4dc95" stroke="#d6ad55" stroke-width="2"/>
+        </g>
+        <g transform="translate(150,104)">
+          <rect x="0" y="22" width="86" height="72" rx="5" fill="#1f5a40"/>
+          <rect x="-5" y="10" width="96" height="18" rx="4" fill="#2a7253"/>
+          <rect x="36" y="10" width="14" height="84" fill="#e2475a"/>
+          <path d="M43 10 C28 -8 12 2 28 10 Z M43 10 C58 -8 74 2 58 10 Z" fill="#e2475a"/>
+        </g>
+        <g transform="translate(108,150)">
+          <rect x="0" y="10" width="52" height="40" rx="4" fill="#d6ad55"/>
+          <rect x="22" y="10" width="9" height="40" fill="#b5212f"/>
+          <rect x="-3" y="4" width="58" height="10" rx="3" fill="#f4dc95"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <footer>Ստեղծված է սիրով՝ 2026 թվականի Սուրբ Ծննդյան տոների առթիվ 🎄</footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ================= constants ================= */
+const OPEN_AT = Date.UTC(2027, 10, 27, 20, 0, 0); // 28.11.2027 00:00 Երևանի ժամանակով (UTC+4)
+const MAX = 11;
+const ARTIFACT_URL = "https://claude.ai/artifact/NnxiFgwFxB2AWdWSvChChg";
+const MODE = (window.NAMAK_BACKEND === "http") ? "http" : "artifact";
+const FIELDS = [
+  ["name", "f-name", "Անուն"],
+  ["wish", "f-wish", "Իմ ամենամեծ ցանկությունը՝"],
+  ["want", "f-want", "2027 թվականին ուզում եմ՝"],
+  ["promise", "f-promise", "Իմ խոստումն ինքս ինձ՝"],
+  ["predict", "f-predict", "Իմ կանխատեսումը հաջորդ տարվա համար՝"],
+];
+const $ = (id) => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= time ================= */
+let clockOffset = 0, clockTrusted = false;
+const now = () => Date.now() + clockOffset;
+function setServerTime(serverMs, t0, t1){
+  if (!Number.isFinite(serverMs)) return;
+  clockOffset = serverMs - (t0 + t1) / 2;
+  clockTrusted = true;
+  $("clockNote").textContent = "Ժամանակը ստուգված է սերվերի ժամացույցով";
+}
+function pad(n){ return String(n).padStart(2, "0"); }
+function tick(){
+  const ms = Math.max(0, OPEN_AT - now());
+  const s = Math.floor(ms / 1000);
+  $("cdD").textContent = Math.floor(s / 86400);
+  $("cdH").textContent = pad(Math.floor(s % 86400 / 3600));
+  $("cdM").textContent = pad(Math.floor(s % 3600 / 60));
+  $("cdS").textContent = pad(s % 60);
+  if (ms === 0 && state.view !== "open" && state.ready) route();
+}
+
+/* ================= crypto ================= */
+const ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function makeKey(){
+  const r = crypto.getRandomValues(new Uint8Array(16));
+  let out = "";
+  r.forEach((b, i) => { out += ALPH[b & 31]; if (i % 4 === 3 && i < 15) out += "-"; });
+  return out;
+}
+function normKey(k){
+  const c = String(k).toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/I/g, "1");
+  return c.length === 16 ? c.match(/.{4}/g).join("-") : null;
+}
+async function deriveKey(code, salt){
+  const base = await crypto.subtle.importKey("raw", enc.encode("namak-apagayi:" + code), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:250000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function encryptLetter(obj, code){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(code, salt);
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(JSON.stringify(obj)));
+  return {v:1, alg:"PBKDF2-SHA256-250k/AES-256-GCM", salt:b64(salt), iv:b64(iv), ct:b64(ct)};
+}
+async function decryptLetter(p, code){
+  const key = await deriveKey(code, unb64(p.salt));
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(p.iv)}, key, unb64(p.ct));
+  return JSON.parse(dec.decode(pt));
+}
+async function lookupId(code){
+  const h = await crypto.subtle.digest("SHA-256", enc.encode("namak-id:" + code));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ================= storage helpers (per-device conveniences only) ================= */
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+};
+
+/* ================= backends ================= */
+async function artifactBackend(){
+  if (!window.claude || typeof window.claude.use !== "function") return {ok:false, reason:"nohost"};
+  const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+  if (!db || !user) return {ok:false, reason:"nodb"};
+  const uid = await user.id();
+  if (!uid) return {ok:false, reason:"noid"};
+  const isOwner = await user.isOwner();
+  const letterRef = db.doc("letters/" + uid);
+  const sealRef = db.doc("seals/" + uid);
+  let downloads = null;
+  return {
+    ok:true, kind:"artifact", isOwner,
+    async syncClock(){
+      try {
+        const t0 = Date.now();
+        const r = await db.doc("data/users/" + uid + "/clock").acquire({holder:"clock-" + t0, ttlMs:1000});
+        const t1 = Date.now();
+        if (r && r.acquired && r.expiresAt) setServerTime(Date.parse(r.expiresAt) - 1000, t0, t1);
+      } catch {}
+    },
+    watchCount(cb){
+      let timer = setTimeout(() => cb(null, "slow"), 10000);
+      return db.collection("seals").onSnapshot(
+        s => { if (!s.metadata.fromCache) clearTimeout(timer); cb(s.size); },
+        () => { clearTimeout(timer); cb(null, "error"); });
+    },
+    async mine(){ const s = await letterRef.get(); return s.exists ? s.data() : null; },
+    async seal(payload){
+      const cs = await db.collection("seals").get();
+      const mineSeal = cs.docs.some(d => d.id === uid);
+      if (!mineSeal && cs.size >= MAX) throw {code:"full"};
+      await letterRef.set(Object.assign({}, payload, {sealedAt:new Date(now()).toISOString()}));
+      await sealRef.set({sealedAt:new Date(now()).toISOString()});
+      const check = await letterRef.get(); // confirm the store really holds it
+      if (!check.exists || check.data().ct !== payload.ct) throw {code:"verify"};
+    },
+    async fetchForOpen(){ return this.mine(); },
+    async adminCount(){ const s = await db.collection("letters").get(); return s.size; },
+    async adminBackup(){
+      const s = await db.collection("letters").get();
+      return s.docs.map(d => { const x = d.data(); return {salt:x.salt, iv:x.iv, ct:x.ct, v:x.v, alg:x.alg, sealedAt:x.sealedAt}; });
+    },
+    async save(filename, text){
+      downloads = downloads || await window.claude.use("downloads");
+      if (!downloads) throw {code:"unavailable"};
+      return downloads.save({filename, data:text});
+    },
+  };
+}
+
+function httpBackend(){
+  let adminToken = null;
+  const j = async (path, opts) => {
+    const r = await fetch("/api" + path, Object.assign({headers:{"content-type":"application/json"}}, opts));
+    let body = null; try { body = await r.json(); } catch {}
+    if (!r.ok) throw Object.assign({status:r.status}, body || {code:"http_" + r.status});
+    return body;
+  };
+  return {
+    ok:true, kind:"http", isOwner:false,
+    async syncClock(){ try { const t0 = Date.now(); const s = await j("/status"); setServerTime(s.serverNow, t0, Date.now()); } catch {} },
+    watchCount(cb){
+      const poll = async () => { try { const s = await j("/status"); cb(s.count); } catch { cb(null, "error"); } };
+      poll(); const t = setInterval(poll, 30000); return () => clearInterval(t);
+    },
+    async mine(){ return ls.get("namak-sealed") ? {local:true} : null; },
+    async seal(payload, code){
+      const id = await lookupId(code);
+      await j("/seal", {method:"POST", body:JSON.stringify({id, payload})});
+      ls.set("namak-sealed", "1");
+    },
+    async fetchForOpen(code){
+      const id = await lookupId(code);
+      const r = await j("/open", {method:"POST", body:JSON.stringify({id})});
+      return r.payload;
+    },
+    setAdmin(t){ adminToken = t; },
+    async adminCount(){ const r = await j("/admin", {headers:{authorization:"Bearer " + adminToken}}); return r.count; },
+    async adminBackup(){ const r = await j("/admin/backup", {headers:{authorization:"Bearer " + adminToken}}); return r.letters; },
+    async save(filename, text){
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], {type:"application/json"}));
+      a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      return {status:"saved"};
+    },
+  };
+}
+
+/* ================= state & views ================= */
+const state = {backend:null, view:null, count:null, ready:false, lastPayload:null, mine:null};
+const VIEWS = ["writeView","sealView","doneView","fullView","openView"];
+function show(id){
+  state.view = id.replace("View","");
+  VIEWS.forEach(v => { $(v).hidden = v !== id; });
+}
+function notice(text, kind){
+  const n = $("notice");
+  if (!text){ n.hidden = true; return; }
+  n.textContent = text; n.className = "notice" + (kind ? " " + kind : ""); n.hidden = false;
+}
+
+function renderCount(c, why){
+  state.count = c;
+  const seats = $("seats"); seats.textContent = "";
+  for (let i = 0; i < MAX; i++){ const s = document.createElement("span"); s.className = "seat" + (c != null && i < c ? " on" : ""); seats.appendChild(s); }
+  if (c == null){
+    $("tallyNum").textContent = "—";
+    $("tallySub").textContent = why === "slow" ? "Պահոցը դեռ չի պատասխանում…" : (why === "error" ? "Չհաջողվեց կարդալ քանակը։" : "Պահոցը հասանելի չէ այս դիտման մեջ։");
+    return;
+  }
+  $("tallyNum").textContent = c + " / " + MAX;
+  $("tallySub").textContent = c >= MAX ? "Պարկուճը լիքն է" : ("Ազատ տեղեր՝ " + (MAX - c));
+  if (state.ready && state.view === "write" && c >= MAX && !state.mine) route();
+}
+
+function renderFacts(){
+  const ul = $("facts"); ul.textContent = "";
+  const items = [
+    ["Գաղտնագրում հեռախոսում։", " Նամակը գաղտնագրվում է հենց քո սարքում (AES-256-GCM) քեզ տրված գաղտնի բանալիով։ Պահոց է ուղարկվում միայն գաղտնագրված տեքստը։"],
+    ["Ոչ ոք չի կարդա։", " Առանց քո բանալու նամակը չի կարող կարդալ ոչ ոք՝ ոչ մյուս մասնակիցները, ոչ ադմինիստրատորը։ Բանալին կորցնելու դեպքում նամակը վերականգնել հնարավոր չէ։"],
+  ];
+  if (MODE === "http"){
+    items.push(["Սերվերային կողպեք։", " Սերվերը հրաժարվում է վերադարձնել որևէ նամակ մինչև 28.11.2027-ը՝ ստուգելով իր սեփական ժամացույցը։"]);
+    items.push(["Սահմանափակում։", " Սերվերն ընդունում է առավելագույնը 11 նամակ։"]);
+  } else {
+    items.push(["Ընդհանուր պահոց։", " Նամակները պահվում են Claude Artifacts-ի ընդհանուր տվյալների բազայում։ Յուրաքանչյուր մասնակից կարող է գրել միայն իր նամակը, և ոչ ոք չի կարող փոխել կամ ջնջել ուրիշինը։"]);
+    items.push(["Բացման ամսաթիվ։", " Էջը նամակը բացում է միայն 28.11.2027-ից հետո՝ ստուգելով պահոցի սերվերի ժամանակը։ Այս տարբերակում ամսաթվի ստուգումը կատարում է էջը, ոչ թե սերվերը։"]);
+    items.push(["Մասնակցություն։", " Նամակ գրելու համար անհրաժեշտ է մուտք գործել claude.ai, և կայքի հեղինակը պետք է քեզ հրավիրած լինի։"]);
+  }
+  items.forEach(([b, t]) => { const li = document.createElement("li"); const bb = document.createElement("b"); bb.textContent = b; li.appendChild(bb); li.appendChild(document.createTextNode(t)); ul.appendChild(li); });
+}
+
+function noBackendMessage(reason){
+  if (MODE === "http") return "Սերվերի հետ կապ չկա։ Ստուգիր ինտերնետը և թարմացրու էջը։";
+  if (reason === "noid" || reason === "nodb") return "Նամակը պահելու համար բացիր այս էջը claude.ai-ում՝ մուտք գործելով այն հաշվով, որին կայքի հեղինակը հրավիրել է։ Առանց դրա նամակը չի պահպանվի։";
+  return "Ընդհանուր պահոցը հասանելի չէ այս դիտման մեջ։ Բացիր էջը claude.ai-ում։ Առանց պահոցի նամակը չի պահպանվի։";
+}
+
+async function route(){
+  const b = state.backend;
+  if (now() >= OPEN_AT){ show("openView"); notice(""); return; }
+  if (!b || !b.ok){ show("writeView"); $("sealBtn").disabled = true; return; }
+  let mine = null;
+  try { mine = await b.mine(); } catch {}
+  state.mine = mine;
+  if (mine){ show("doneView"); $("doneBackupRow").hidden = !mine.ct; return; }
+  if (state.count != null && state.count >= MAX){ show("fullView"); return; }
+  show("writeView");
+  $("sealBtn").disabled = false;
+}
+
+/* ================= form ================= */
+const DRAFT = "namak-draft";
+function readForm(){ const o = {}; FIELDS.forEach(([k, id]) => o[k] = $(id).value.trim()); return o; }
+function initForm(){
+  try { const d = JSON.parse(ls.get(DRAFT) || "null"); if (d) FIELDS.forEach(([k, id]) => { if (d[k]) $(id).value = d[k]; }); } catch {}
+  let t = null;
+  FIELDS.forEach(([, id]) => {
+    const el = $(id);
+    const cnt = document.querySelector('.count[data-for="' + id + '"]');
+    const upd = () => { if (cnt) cnt.textContent = el.value.length + " / " + el.maxLength; };
+    upd();
+    el.addEventListener("input", () => { upd(); clearTimeout(t); t = setTimeout(() => ls.set(DRAFT, JSON.stringify(readForm())), 500); });
+  });
+  $("letterForm").addEventListener("submit", onSeal);
+}
+
+let sealing = false;
+async function onSeal(e){
+  e.preventDefault();
+  if (sealing) return;
+  const b = state.backend;
+  const err = $("formErr");
+  err.textContent = "";
+  if (!b || !b.ok){ err.textContent = noBackendMessage(b && b.reason); return; }
+  const data = readForm();
+  const missing = FIELDS.find(([k]) => !data[k]);
+  if (missing){ err.textContent = "Լրացրու բոլոր դաշտերը, որպեսզի նամակն ամբողջական լինի։"; $(missing[1]).focus(); return; }
+  sealing = true;
+  const btn = $("sealBtn"); btn.disabled = true; btn.textContent = "Կնքում ենք…";
+  const code = makeKey();
+  try {
+    const payload = await encryptLetter(Object.assign({}, data, {writtenOn:"28.11.2026"}), code);
+    await b.seal(payload, code);
+    state.lastPayload = payload;
+    ls.del(DRAFT);
+    FIELDS.forEach(([, id]) => $(id).value = "");
+    playSeal(code);
+  } catch (x){
+    const c = x && x.code;
+    err.textContent =
+      c === "full" ? "Բոլոր 11 տեղերն արդեն զբաղված են։ Նամակը չպահպանվեց։" :
+      c === "exists" ? "Այս նամակն արդեն պահպանված է։" :
+      c === "locked" ? "Պարկուճն արդեն փակ է։" :
+      c === "invalid_argument" ? "Քո հաշիվը նամակ պահելու թույլտվություն չունի։ Խնդրիր կայքի հեղինակին քեզ հրավիրել որպես մասնակից։ Նամակը չպահպանվեց։" :
+      c === "quota_exceeded" ? "Պահոցը լիքն է։ Նամակը չպահպանվեց։" :
+      "Չհաջողվեց պահպանել նամակը։ Ստուգիր կապը և փորձիր կրկին։ Նամակը դեռ պահպանված չէ։";
+    btn.disabled = false; btn.textContent = "Փակել նամակը 🔒";
+  } finally { sealing = false; }
+}
+
+function playSeal(code){
+  $("keyOut").textContent = code;
+  const sheet = $("sheet");
+  sheet.style.transform = "scale(.4) translateY(30%)"; sheet.style.opacity = "0";
+  setTimeout(() => {
+    show("sealView");
+    const env = $("env");
+    const steps = reduced ? [0,0,0,0] : [120, 1100, 1000, 500];
+    setTimeout(() => env.classList.add("s1"), steps[0]);
+    setTimeout(() => env.classList.add("s2"), steps[0] + steps[1]);
+    setTimeout(() => env.classList.add("s3"), steps[0] + steps[1] + steps[2]);
+    setTimeout(() => { env.classList.add("s4"); confetti(); $("success").classList.add("show"); }, steps[0] + steps[1] + steps[2] + steps[3]);
+  }, reduced ? 0 : 600);
+}
+
+/* ================= backups ================= */
+function backupText(letters){
+  return JSON.stringify({format:"namak-apagayi/1", title:"ՆԱՄԱԿ ԱՊԱԳԱՅԻ ԻՆՁ", writtenOn:"2026-11-28", opensOn:"2027-11-28",
+    note:"Գաղտնագրված պատճեն։ Բացվում է միայն մասնակցի գաղտնի բանալիով։", letters}, null, 1);
+}
+async function saveBackup(letters, filename, msgEl){
+  msgEl.textContent = "";
+  try { await state.backend.save(filename, backupText(letters)); msgEl.textContent = "Պատճենը պահպանված է։"; }
+  catch (x){ msgEl.textContent = x && x.code === "declined" ? "Ներբեռնումը չեղարկվեց։" : "Այս դիտման մեջ ներբեռնումը հասանելի չէ։"; }
+}
+function mineForBackup(p){ return [{v:p.v, alg:p.alg, salt:p.salt, iv:p.iv, ct:p.ct}]; }
+
+/* ================= open ================= */
+async function openWith(code, payloadFromFile){
+  const err = $("openErr"); err.textContent = "";
+  await (state.backend && state.backend.syncClock ? state.backend.syncClock() : null);
+  if (now() < OPEN_AT){ err.textContent = "Նամակները կբացվեն միայն 2027 թվականի նոյեմբերի 28-ին։"; return; }
+  const k = normKey(code);
+  if (!k){ err.textContent = "Բանալին պետք է ունենա 16 նշան, օրինակ՝ ABCD-EFGH-JKLM-NPQR։"; return; }
+  $("openBtn").disabled = true; $("openBtn").textContent = "Բացում ենք…";
+  try {
+    let candidates = payloadFromFile;
+    if (!candidates){
+      if (!state.backend || !state.backend.ok){ err.textContent = noBackendMessage(state.backend && state.backend.reason); return; }
+      const p = await state.backend.fetchForOpen(k);
+      if (!p){ err.textContent = "Այս բանալիով նամակ չգտնվեց։"; return; }
+      candidates = [p];
+    }
+    let letter = null;
+    for (const p of candidates){ try { letter = await decryptLetter(p, k); break; } catch {} }
+    if (!letter){ err.textContent = "Սխալ բանալի։ Ստուգիր և փորձիր կրկին։"; return; }
+    renderOpened(letter);
+  } catch (x){
+    err.textContent = x && (x.code === "not_found" || x.status === 404) ? "Այս բանալիով նամակ չգտնվեց։" :
+      x && (x.code === "locked" || x.status === 423) ? "Սերվերը դեռ փակ է պահում նամակները։" : "Չհաջողվեց բացել նամակը։ Փորձիր կրկին։";
+  } finally { $("openBtn").disabled = false; $("openBtn").textContent = "Բացել նամակը"; }
+}
+function renderOpened(L){
+  const box = $("openedLetter"); box.textContent = "";
+  const sheet = document.createElement("article"); sheet.className = "sheet";
+  const h = document.createElement("h2"); h.textContent = "Սիրելի " + (L.name || "ընկեր") + ", սա քո նամակն է"; sheet.appendChild(h);
+  const d = document.createElement("div"); d.className = "sheet-date"; d.textContent = "Գրված է՝ " + (L.writtenOn || "28.11.2026"); sheet.appendChild(d);
+  FIELDS.slice(1).forEach(([k, , label]) => {
+    const a = document.createElement("div"); a.className = "answer";
+    const t = document.createElement("h4"); t.textContent = label;
+    const p = document.createElement("p"); p.textContent = L[k] || "";
+    a.append(t, p); sheet.appendChild(a);
+  });
+  box.appendChild(sheet); box.hidden = false; $("openPanel").hidden = true;
+  confetti();
+}
+
+/* ================= admin ================= */
+async function adminRefresh(){
+  const b = state.backend;
+  try { $("adminCount").textContent = await b.adminCount(); $("adminBody").hidden = false; $("adminLogin").hidden = true; $("adminMsg").textContent = ""; return true; }
+  catch (x){ $("adminMsg").textContent = x && x.status === 401 ? "Սխալ գաղտնաբառ։" : "Չհաջողվեց կարդալ տվյալները։"; return false; }
+}
+function initAdmin(){
+  const b = state.backend;
+  if (!b || !b.ok) return;
+  if (b.kind === "artifact"){
+    if (!b.isOwner) return;
+    $("adminPanel").hidden = false; adminRefresh();
+  } else {
+    if (location.hash !== "#admin") return;
+    $("adminPanel").hidden = false; $("adminLogin").hidden = false;
+    $("adminGo").onclick = () => { b.setAdmin($("adminToken").value); adminRefresh(); };
+  }
+  $("adminBackup").onclick = async () => {
+    try { const L = await b.adminBackup(); await saveBackup(L, "namak-apagayi-backup-" + new Date(now()).toISOString().slice(0,10) + ".json", $("adminMsg")); }
+    catch { $("adminMsg").textContent = "Չհաջողվեց պատրաստել պատճենը։"; }
+  };
+}
+
+/* ================= share ================= */
+function initShare(){
+  const url = MODE === "http" ? location.origin + "/" : (ARTIFACT_URL || "");
+  $("shareLink").textContent = url || "Հղումը կավելացվի հրապարակումից հետո";
+  if (url && window.QRCode){
+    try { new QRCode($("qr"), {text:url, width:140, height:140, colorDark:"#0f2a1d", colorLight:"#f7efdc", correctLevel:QRCode.CorrectLevel.M}); } catch {}
+  }
+  $("copyLink").onclick = () => copy(url, $("shareMsg"), "Հղումը պատճենված է։");
+}
+function copy(text, msgEl, okText){
+  if (!text) return;
+  const fallback = () => { msgEl.textContent = "Պատճենիր ձեռքով՝ նշելով տեքստը։"; };
+  try { navigator.clipboard.writeText(text).then(() => { msgEl.textContent = okText; }, fallback); } catch { fallback(); }
+}
+
+/* ================= decorations ================= */
+function buildLights(){
+  const svg = $("lightsSvg"); const ns = "http://www.w3.org/2000/svg";
+  const path = document.createElementNS(ns, "path");
+  let d = "M0 8"; for (let x = 0; x <= 1200; x += 100) d += " Q" + (x + 50) + " 34 " + (x + 100) + " 8";
+  path.setAttribute("d", d); path.setAttribute("stroke", "#3b2a17"); path.setAttribute("stroke-width", "2"); path.setAttribute("fill", "none");
+  svg.appendChild(path);
+  const cols = ["#e2475a","#f4dc95","#7fcf9a","#f4dc95","#ff9f5a"];
+  for (let i = 0; i < 24; i++){
+    const x = 25 + i * 50, seg = (x % 100) / 100, y = 8 + 26 * 4 * seg * (1 - seg) * .5 + 6;
+    const c = cols[i % cols.length];
+    const g = document.createElementNS(ns, "g"); g.setAttribute("class", "bulb"); g.style.color = c; g.style.animationDelay = (i * .17 % 2.4) + "s";
+    const cap = document.createElementNS(ns, "rect"); cap.setAttribute("x", x - 3); cap.setAttribute("y", y - 4); cap.setAttribute("width", 6); cap.setAttribute("height", 5); cap.setAttribute("fill", "#5b4426");
+    const b = document.createElementNS(ns, "ellipse"); b.setAttribute("cx", x); b.setAttribute("cy", y + 7); b.setAttribute("rx", 5); b.setAttribute("ry", 8); b.setAttribute("fill", c);
+    g.append(cap, b); svg.appendChild(g);
+  }
+  const og = $("ornaments");
+  const pts = [[105,135,"og"],[160,145,"ogg"],[85,200,"ogg"],[140,210,"og"],[190,195,"og"],[60,265,"og"],[110,270,"ogg"],[170,262,"og"],[215,272,"ogg"],[130,95,"ogg"],[45,240,"ogg"],[200,240,"og"]];
+  pts.forEach(([x, y, f], i) => {
+    const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", f === "og" ? 8 : 6);
+    c.setAttribute("fill", "url(#" + f + ")"); c.setAttribute("class", "orn"); c.style.animationDelay = (i * .37) + "s"; og.appendChild(c);
+  });
+  $("doneSeal").innerHTML = document.querySelector("#env .env-seal").innerHTML.replace('id="wax"', 'id="wax2"').replace("url(#wax)", "url(#wax2)");
+}
+
+function snow(){
+  const cv = $("snow"), cx = cv.getContext("2d"); let W, H, flakes = [];
+  const resize = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+    const n = reduced ? 40 : Math.min(160, Math.round(innerWidth * innerHeight / 9000));
+    flakes = Array.from({length:n}, () => ({x:Math.random()*W, y:Math.random()*H, r:(Math.random()*2.2+.6)*dpr, s:(Math.random()*.6+.25)*dpr, w:Math.random()*Math.PI*2, o:Math.random()*.5+.35}));
+  };
+  resize(); addEventListener("resize", resize);
+  const draw = () => {
+    cx.clearRect(0, 0, W, H);
+    for (const f of flakes){
+      f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .35;
+      if (f.y > H + 5){ f.y = -5; f.x = Math.random() * W; }
+      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fillStyle = "rgba(240,246,240," + f.o + ")"; cx.fill();
+    }
+    if (!reduced) requestAnimationFrame(draw);
+  };
+  draw();
+}
+
+function confetti(){
+  if (reduced) return;
+  const cv = $("confetti"), cx = cv.getContext("2d");
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  const cols = ["#d6ad55","#f4dc95","#b5212f","#e2475a","#2a7253","#eef3ee"];
+  const P = Array.from({length:180}, (_, i) => ({
+    x:cv.width/2 + (Math.random()-.5)*cv.width*.3, y:cv.height*.45,
+    vx:(Math.random()-.5)*14*dpr, vy:(-Math.random()*14-6)*dpr, g:.32*dpr,
+    w:(Math.random()*7+4)*dpr, h:(Math.random()*4+3)*dpr, a:Math.random()*6, va:(Math.random()-.5)*.3, c:cols[i % cols.length]}));
+  const t0 = performance.now();
+  const step = (t) => {
+    const el = t - t0;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.vy += p.g; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = Math.max(0, 1 - el/4200); cx.fillStyle = p.c; cx.fillRect(-p.w/2, -p.h/2, p.w, p.h); cx.restore(); });
+    if (el < 4200) requestAnimationFrame(step); else cx.clearRect(0, 0, cv.width, cv.height);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ================= boot ================= */
+async function boot(){
+  buildLights(); snow(); renderFacts(); initForm(); initShare(); renderCount(null, "wait");
+  tick(); setInterval(tick, 1000);
+  show("writeView");
+  $("copyKey").onclick = () => copy($("keyOut").textContent, $("keyMsg"), "Բանալին պատճենված է։ Պահիր այն ապահով տեղում։");
+  $("dlBackup").onclick = () => state.lastPayload && saveBackup(mineForBackup(state.lastPayload), "namak-apagayi-im-namaky.json", $("keyMsg"));
+  $("dlBackup2").onclick = () => state.mine && state.mine.ct && saveBackup(mineForBackup(state.mine), "namak-apagayi-im-namaky.json", $("doneMsg"));
+  $("openBtn").onclick = () => openWith($("openKey").value);
+  $("openKey").addEventListener("keydown", e => { if (e.key === "Enter") openWith($("openKey").value); });
+  $("openFile").addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { const j = JSON.parse(await f.text()); if (!Array.isArray(j.letters)) throw 0; openWith($("openKey").value, j.letters); }
+    catch { $("openErr").textContent = "Ֆայլը ճանաչված չէ։ Ընտրիր այս կայքից ներբեռնած պատճենը։"; }
+  });
+
+  notice("Միանում ենք պահոցին…");
+  let b;
+  try { b = MODE === "http" ? httpBackend() : await artifactBackend(); } catch { b = {ok:false, reason:"error"}; }
+  state.backend = b;
+  if (!b.ok){
+    notice(noBackendMessage(b.reason), "err");
+    renderCount(null);
+    if (!clockTrusted) $("clockNote").textContent = "Ժամանակը ըստ սարքի ժամացույցի";
+  } else {
+    notice("");
+    await b.syncClock();
+    if (!clockTrusted) $("clockNote").textContent = "Ժամանակը ըստ սարքի ժամացույցի";
+    b.watchCount(renderCount);
+  }
+  state.ready = true;
+  await route();
+  initAdmin();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
