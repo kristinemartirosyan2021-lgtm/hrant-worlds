@@ -164,6 +164,15 @@ try{Object.assign(st,JSON.parse(localStorage.getItem("spy-set")||"{}"))}catch(e)
 const save=()=>{try{localStorage.setItem("spy-set",JSON.stringify(st))}catch(e){}};
 const maxS=()=>Math.max(1,Math.min(3,Math.floor((st.n-1)/2)));
 let g=null,timer=null,left=0,ac=null;
+// Fair order: whoever was last (or first) recently is not put there again
+let hist={};try{hist=JSON.parse(localStorage.getItem("spy-hist")||"{}")}catch(e){}
+function fairOrder(key){
+  const h=hist[key]||{last:[],first:[]},keep=Math.min(st.n-2,Math.floor(st.n/2));
+  const bad=(o)=>h.last.slice(-keep).includes(o[o.length-1])||h.first.slice(-keep).includes(o[0]);
+  let o;for(let t=0;t<200;t++){o=shuffle([...Array(st.n).keys()]);if(keep<1||!bad(o))break}
+  h.last=[...h.last,o[o.length-1]].slice(-5);h.first=[...h.first,o[0]].slice(-5);hist[key]=h;
+  try{localStorage.setItem("spy-hist",JSON.stringify(hist))}catch(e){}
+  return o}
 
 function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
 function art(n){return n+(/[աեէըիոօւ]$/i.test(n)?"ն":"-ը")}
@@ -206,7 +215,7 @@ function newGame(){
   const [cat,ws]=pool[rand(pool.length)];
   const w=shuffle(ws);
   const spies=shuffle([...Array(st.n).keys()]).slice(0,st.s);
-  g={cat,word:w[0],fake:w[1],spies,order:shuffle([...Array(st.n).keys()]),i:0,seen:false,out:[]};
+  g={cat,word:w[0],fake:w[1],spies,order:fairOrder("pass"),i:0,seen:false,out:[]};
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   showPass();
 }
@@ -242,7 +251,7 @@ function tick(){
 }
 function run(){clearInterval(timer);if(!st.t)return;timer=setInterval(()=>{left--;tick();if(left<=0){clearInterval(timer);beep();show("voteS");renderVote()}},1000)}
 function startTalk(){
-  $("first").innerHTML="Խոսելու հերթականությունը՝<ol>"+shuffle([...Array(st.n).keys()]).map(k=>"<li>"+esc(nameOf(k))+"</li>").join("")+"</ol>";
+  $("first").innerHTML="Խոսելու հերթականությունը՝<ol>"+fairOrder("talk").map(k=>"<li>"+esc(nameOf(k))+"</li>").join("")+"</ol>";
   left=st.t*60;tick();$("pause").textContent="Դադար";$("pause").style.display=$("plus").style.display=st.t?"":"none";
   show("talk");run();
 }
