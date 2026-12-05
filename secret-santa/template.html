@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b3d2a">
+<title>Գաղտնի Ձմեռ Պապ 🎅</title>
+<style>
+  :root {
+    --green-dark: #072a1d;
+    --green: #0b3d2a;
+    --green-light: #14583d;
+    --red: #c0262d;
+    --red-dark: #8f1a20;
+    --gold: #e3b54a;
+    --gold-light: #f6d98a;
+    --cream: #fff8e7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Noto Sans Armenian", "Arian AMU", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--cream);
+    background:
+      radial-gradient(circle at 20% 0%, rgba(227,181,74,.18), transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(192,38,45,.25), transparent 50%),
+      linear-gradient(160deg, var(--green) 0%, var(--green-dark) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  /* Ձյուն */
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .flake {
+    position: absolute; top: -10px; color: #fff; opacity: .8;
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 440px;
+    background: rgba(7, 42, 29, .82);
+    border: 2px solid var(--gold);
+    border-radius: 24px;
+    padding: 32px 22px 26px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 0 0 6px rgba(227,181,74,.12);
+    backdrop-filter: blur(4px);
+  }
+  .card::before {           /* կարմիր ժապավեն */
+    content: ""; position: absolute; left: 50%; top: -2px; transform: translateX(-50%);
+    width: 70px; height: 10px; background: var(--red); border-radius: 0 0 8px 8px;
+  }
+  .emoji { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+  h1 {
+    margin: 0 0 6px; font-size: 28px; color: var(--gold-light);
+    text-shadow: 0 2px 0 var(--red-dark);
+  }
+  .sub { margin: 0 0 24px; font-size: 16px; opacity: .85; line-height: 1.5; }
+
+  label { display: block; font-size: 15px; margin-bottom: 8px; color: var(--gold-light); }
+  input {
+    width: 100%; font-size: 28px; letter-spacing: .3em; text-align: center; text-transform: uppercase;
+    padding: 16px 12px; border-radius: 16px; border: 2px solid var(--gold);
+    background: var(--cream); color: var(--green-dark); font-weight: 700;
+    outline: none;
+  }
+  input:focus { box-shadow: 0 0 0 4px rgba(227,181,74,.4); }
+
+  button {
+    display: block; width: 100%; min-height: 60px; margin-top: 16px;
+    font: inherit; font-size: 20px; font-weight: 700;
+    border: none; border-radius: 16px; cursor: pointer;
+    color: #fff; background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    box-shadow: 0 6px 0 #5e1014, 0 10px 20px rgba(0,0,0,.35);
+    transition: transform .08s, box-shadow .08s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #5e1014, 0 4px 10px rgba(0,0,0,.35); }
+  button:disabled { opacity: .7; cursor: wait; }
+  button.secondary {
+    background: transparent; color: var(--gold-light);
+    border: 2px solid var(--gold); box-shadow: none;
+  }
+
+  .msg { min-height: 24px; margin-top: 14px; font-size: 16px; color: #ffb3b3; }
+
+  /* Արդյունք */
+  .result { display: none; }
+  .result.show { display: block; }
+  .gift {
+    font-size: 80px; line-height: 1; margin: 4px 0 8px;
+    animation: pop .7s cubic-bezier(.2,1.6,.4,1) both, wiggle 2.4s ease-in-out .8s infinite;
+  }
+  @keyframes pop { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: scale(1) rotate(0); } }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  .hello { font-size: 18px; margin: 0 0 6px; opacity: .9; }
+  .name {
+    font-size: 42px; font-weight: 800; color: var(--gold-light);
+    margin: 8px 0 6px; word-break: break-word;
+    text-shadow: 0 0 18px rgba(227,181,74,.55), 0 3px 0 var(--red-dark);
+    animation: reveal .9s ease-out .35s both;
+  }
+  @keyframes reveal {
+    0% { opacity: 0; transform: translateY(18px) scale(.8); filter: blur(8px); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
+  .note { font-size: 15px; opacity: .8; margin: 10px 0 0; line-height: 1.5; }
+
+  .confetti { position: fixed; top: -12px; width: 10px; height: 14px; z-index: 5; pointer-events: none;
+    animation: confetti 2.6s ease-in forwards; border-radius: 2px; }
+  @keyframes confetti { to { transform: translateY(105vh) rotate(720deg); opacity: .2; } }
+
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4);
+    border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer { margin-top: 22px; font-size: 13px; opacity: .55; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .gift, .name, .confetti { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<main class="card">
+  <section id="form-view">
+    <div class="emoji">🎅</div>
+    <h1>Գաղտնի Ձմեռ Պապ</h1>
+    <p class="sub">Մուտքագրիր քո անձնական գաղտնի կոդը՝ իմանալու համար, թե ում ես նվեր տալու 🎁</p>
+    <form id="form" autocomplete="off">
+      <label for="code">Գաղտնի կոդ</label>
+      <input id="code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off"
+             spellcheck="false" maxlength="12" placeholder="••••••" required>
+      <button type="submit" id="go">Բացել նվերը 🎁</button>
+    </form>
+    <div class="msg" id="msg" role="alert"></div>
+  </section>
+
+  <section class="result" id="result-view" aria-live="polite">
+    <div class="gift">🎁</div>
+    <p class="hello" id="hello"></p>
+    <p class="hello">Դու նվեր ես տալիս՝</p>
+    <div class="name" id="receiver"></div>
+    <p class="note">🤫 Պահիր գաղտնի։ Ոչ ոքի մի ասա։</p>
+    <button type="button" class="secondary" id="hide">Թաքցնել 🙈</button>
+  </section>
+
+  <footer>Շնորհավոր Նոր տարի և Սուրբ Ծնունդ ✨</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var DATA = /*__DATA__*/null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), input = $('code'), btn = $('go'), msg = $('msg');
+  var formView = $('form-view'), resultView = $('result-view');
+
+  // ---------- ձյուն ----------
+  (function snow() {
+    var box = $('snow'), n = window.innerWidth < 500 ? 22 : 40;
+    for (var i = 0; i < n; i++) {
+      var f = document.createElement('span');
+      f.className = 'flake';
+      f.textContent = Math.random() < .5 ? '❄' : '•';
+      f.style.left = Math.random() * 100 + 'vw';
+      f.style.fontSize = (8 + Math.random() * 14) + 'px';
+      f.style.animationDuration = (6 + Math.random() * 10) + 's';
+      f.style.animationDelay = (-Math.random() * 16) + 's';
+      box.appendChild(f);
+    }
+  })();
+
+  // ---------- գաղտնագրություն ----------
+  function b64(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function normalize(code) { return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+  function tryEntry(code, e) {
+    var subtle = crypto.subtle;
+    return subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64(e.s), iterations: DATA.iter, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      })
+      .then(function (key) { return subtle.decrypt({ name: 'AES-GCM', iv: b64(e.i) }, key, b64(e.c)); })
+      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+  }
+
+  // Փորձում ենք բոլոր գրառումները. ճիշտ կոդով բացվում է միայն մեկը (AES-GCM-ը ստուգում է ամբողջականությունը)
+  function decrypt(code) {
+    return new Promise(function (resolve) {
+      var left = DATA.entries.length, done = false;
+      DATA.entries.forEach(function (e) {
+        tryEntry(code, e).then(function (res) {
+          if (!done) { done = true; resolve(res); }
+        }, function () {
+          if (--left === 0 && !done) resolve(null);
+        });
+      });
+    });
+  }
+
+  // ---------- UI ----------
+  function setBusy(b) {
+    btn.disabled = b;
+    btn.innerHTML = b ? '<span class="spinner"></span>Բացում եմ…' : 'Բացել նվերը 🎁';
+  }
+
+  function confetti() {
+    var colors = ['#c0262d', '#e3b54a', '#f6d98a', '#ffffff', '#14583d'];
+    for (var i = 0; i < 60; i++) {
+      var c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = Math.random() * .6 + 's';
+      c.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+      document.body.appendChild(c);
+      setTimeout(function (el) { el.remove(); }.bind(null, c), 4500);
+    }
+  }
+
+  function show(res) {
+    $('hello').textContent = 'Բարև, ' + res.g + ' 👋';
+    $('receiver').textContent = res.r;
+    formView.style.display = 'none';
+    resultView.classList.remove('show');
+    void resultView.offsetWidth;            // անիմացիան վերագործարկելու համար
+    resultView.classList.add('show');
+    confetti();
+  }
+
+  function hide() {
+    reqId++; setBusy(false);
+    $('receiver').textContent = '';
+    $('hello').textContent = '';
+    resultView.classList.remove('show');
+    formView.style.display = '';
+    input.value = '';
+    msg.textContent = '';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  var reqId = 0;
+  function open(raw) {
+    var code = normalize(raw), my = ++reqId;
+    msg.textContent = '';
+    if (!DATA || !DATA.entries) { msg.textContent = 'Էջը դեռ գեներացված չէ (գործարկիր generate.js-ը)։'; return; }
+    if (!window.crypto || !crypto.subtle) {
+      msg.textContent = 'Այս բրաուզերը չի աջակցում գաղտնագրությանը։ Բացիր էջը https:// հղումով կամ այլ բրաուզերում։';
+      return;
+    }
+    if (code.length < 4) { msg.textContent = 'Մուտքագրիր կոդը 🙂'; return; }
+    setBusy(true);
+    decrypt(code).then(function (res) {
+      if (my !== reqId) return;           // ավելի նոր հարցում կա
+      setBusy(false);
+      if (res) show(res);
+      else { msg.textContent = '❌ Սխալ կոդ։ Ստուգիր ու նորից փորձիր։'; input.select(); }
+    });
+  }
+
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); open(input.value); });
+  $('hide').addEventListener('click', hide);
+
+  function fromHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, ''));
+    if (h) { input.value = normalize(h); open(h); }
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
