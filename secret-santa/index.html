@@ -16,7 +16,7 @@
     <header>
       <div class="emoji">🎅</div>
       <h1>Գաղտնի Ձմեռ Պապ</h1>
-      <p class="subtitle">Մուտքագրիր քո գաղտնի կոդը և իմացիր, թե ում ես նվեր տալիս</p>
+      <p class="subtitle">Վերցրու հեռախոսը, սեղմիր քո անունը և իմացիր, թե ում ես նվեր տալիս</p>
     </header>
 
     <nav class="tabs">
@@ -24,14 +24,33 @@
       <a href="wishes.html">📜 Բոլորի ցանկությունները</a>
     </nav>
 
+    <!-- Անունների ընտրություն («փոխանցիր հեռախոսը») -->
+    <section id="pick" class="card">
+      <h2>👇 Սեղմիր քո անունը</h2>
+      <p class="hint" style="margin:0 0 12px">Ամեն անուն բացվում է միայն մեկ անգամ։ Նայելուց հետո սեղմիր «Թաքցնել» և փոխանցիր հեռախոսը հաջորդին։</p>
+      <div class="names" id="names"></div>
+      <p class="msg" id="pickMsg" role="status"></p>
+      <button class="btn ghost" id="haveCodeBtn" type="button">🔑 Ունեմ կոդ</button>
+    </section>
+
+    <!-- Հաստատում -->
+    <section id="confirm" class="card hidden" style="text-align:center">
+      <div style="font-size:56px">🤫</div>
+      <h2 style="font-size:24px">Դու <span id="confirmName"></span>՞ն ես</h2>
+      <p>Համոզվիր, որ ուրիշը չի նայում էկրանին։ Սա կբացվի <strong>միայն մեկ անգամ</strong>։</p>
+      <button class="btn" id="confirmYes" type="button">Այո, ցույց տուր 🎁</button>
+      <button class="btn ghost" id="confirmNo" type="button">Ոչ, հետ</button>
+    </section>
+
     <!-- Կոդի մուտքագրում -->
-    <section id="login" class="card">
+    <section id="login" class="card hidden">
       <form id="codeForm" autocomplete="off">
         <label for="code">Քո գաղտնի կոդը (6 նիշ)</label>
         <input id="code" type="text" inputmode="text" maxlength="12" placeholder="••••••" autocapitalize="characters" spellcheck="false" required />
         <button class="btn" type="submit" id="openBtn">Բացել նվերը 🎁</button>
         <p class="msg" id="loginMsg" role="status"></p>
       </form>
+      <button class="btn ghost" id="backToNames" type="button">← Անունների ցուցակ</button>
     </section>
 
     <!-- Արդյունք -->
@@ -54,6 +73,12 @@
         <div class="card task pop d3">
           <h2>🎁 Քո առաջադրանքը</h2>
           <p id="taskText"></p>
+        </div>
+
+        <div class="card pop d4" style="text-align:center">
+          <h2>🔑 Քո գաղտնի կոդը</h2>
+          <div class="mycode" id="myCode"></div>
+          <p class="hint">Լուսանկարիր կամ գրի առ։ Սրանով հետո ցանկացած հեռախոսից կբացես այս էջը («Ունեմ կոդ» կոճակով)՝ ցանկություններդ խմբագրելու և զույգիդ ցանկությունները տեսնելու համար։</p>
         </div>
 
         <div class="card pop d4">
@@ -151,10 +176,10 @@
       $('toName').textContent = res.to;
       $('toName2').textContent = res.to;
       $('taskText').textContent = res.task;
+      $('myCode').textContent = code;
       $('saveMsg').textContent = '';
 
-      $('login').classList.add('hidden');
-      $('result').classList.remove('hidden');
+      show('result');
       $('resultBody').classList.add('hidden');
       const gift = $('giftAnim');
       gift.classList.remove('hidden', 'shake');
@@ -172,9 +197,10 @@
 
     function hide() {
       currentCode = null;
-      $('result').classList.add('hidden');
-      $('login').classList.remove('hidden');
+      show('pick');
+      loadStatus();
       $('code').value = '';
+      $('myCode').textContent = '';
       $('myWishes').value = '';
       ['meName', 'toName', 'toName2', 'taskText'].forEach((id) => ($(id).textContent = ''));
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -203,6 +229,83 @@
     $('codeForm').addEventListener('submit', (e) => { e.preventDefault(); open($('code').value); });
     $('hideBtn').addEventListener('click', hide);
     $('saveBtn').addEventListener('click', save);
+
+    // ---- «Փոխանցիր հեռախոսը» ռեժիմ ----
+    const VIEWS = ['pick', 'confirm', 'login', 'result'];
+    function show(id) {
+      VIEWS.forEach((v) => $(v).classList.toggle('hidden', v !== id));
+      window.scrollTo({ top: 0 });
+    }
+
+    let pendingName = null;
+    const names = (window.SANTA_DATA && window.SANTA_DATA.participants) || [];
+
+    function renderNames(status) {
+      const box = $('names');
+      box.replaceChildren();
+      names.forEach((name) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'name-btn' + (status[name] ? ' viewed' : '');
+        b.textContent = name;
+        b.disabled = Boolean(status[name]);
+        b.addEventListener('click', () => {
+          pendingName = name;
+          $('confirmName').textContent = name;
+          show('confirm');
+        });
+        box.appendChild(b);
+      });
+    }
+
+    async function loadStatus() {
+      const status = {};
+      try {
+        const r = await fetch('/api/reveal', { cache: 'no-store' });
+        if (r.ok) (await r.json()).forEach((row) => (status[row.name] = row.viewed));
+        $('pickMsg').textContent = '';
+      } catch (_) {
+        $('pickMsg').textContent = 'Չհաջողվեց կապվել սերվերի հետ 😕';
+        $('pickMsg').className = 'msg error';
+      }
+      renderNames(status);
+    }
+
+    $('confirmNo').addEventListener('click', () => { pendingName = null; show('pick'); });
+    $('confirmYes').addEventListener('click', async () => {
+      const btn = $('confirmYes');
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/reveal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: pendingName }),
+        });
+        if (r.status === 409) {
+          show('pick');
+          $('pickMsg').textContent = pendingName + '-ի զույգն արդեն բացվել է։ Եթե դա դու չէիր, ասա կազմակերպչին 🕵️';
+          $('pickMsg').className = 'msg error';
+          loadStatus();
+          return;
+        }
+        if (!r.ok) throw new Error(r.status);
+        const { code } = await r.json();
+        $('code').value = code;
+        await open(code);
+      } catch (_) {
+        show('pick');
+        $('pickMsg').textContent = 'Չհաջողվեց բացել 😕 Փորձիր նորից։';
+        $('pickMsg').className = 'msg error';
+      } finally {
+        btn.disabled = false;
+        pendingName = null;
+      }
+    });
+
+    $('haveCodeBtn').addEventListener('click', () => { show('login'); $('code').focus(); });
+    $('backToNames').addEventListener('click', () => { show('pick'); loadStatus(); });
+
+    loadStatus();
 
     // index.html#ԿՈԴ → ավտոմատ բացել
     function fromHash() {

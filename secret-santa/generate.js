@@ -164,7 +164,7 @@ async function main() {
   // Նույնը Netlify Function-ի համար (ՉՀՐԱՊԱՐԱԿԵԼ GitHub-ում, .gitignore-ում է)
   const codeRows = sqlRows.map((r) => {
     const [, name, s, h] = r.match(/\('([^']+)', '([0-9a-f]+)', '([0-9a-f]+)'\)/);
-    return { name, salt: s, code_hash: h };
+    return { name, salt: s, code_hash: h, code: codeByName[name] };
   });
   fs.mkdirSync(path.join(dir, 'netlify', 'lib'), { recursive: true });
   fs.writeFileSync(

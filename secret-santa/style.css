@@ -229,3 +229,30 @@ footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 2
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---- Անունների կոճակներ ---- */
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.name-btn {
+  min-height: 64px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  border-radius: 14px;
+  border: 2px solid var(--gold);
+  background: linear-gradient(180deg, var(--green-700), var(--green-800));
+  color: var(--cream);
+  cursor: pointer;
+}
+.name-btn:active { transform: translateY(2px); }
+.name-btn.viewed { border-color: rgba(255, 255, 255, 0.2); color: var(--muted); background: rgba(0, 0, 0, 0.2); cursor: default; font-weight: 600; }
+.name-btn.viewed::after { content: ' ✅'; }
+.mycode {
+  display: inline-block;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  padding: 6px 18px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--green-900);
+}
