@@ -58,10 +58,8 @@
       <div class="gift-anim" id="giftAnim">🎁</div>
 
       <div id="resultBody" class="hidden">
-        <p class="hello pop">Բարև, <strong id="meName"></strong> 👋</p>
-
         <div class="card reveal pop d1">
-          <span class="label">Դու նվեր ես տալիս՝</span><br />
+          <span class="label"><strong id="meName"></strong>, դու նվեր ես տալիս</span><br />
           <span class="name" id="toName"></span>
         </div>
 
@@ -104,6 +102,11 @@
     'use strict';
     const $ = (id) => document.getElementById(id);
     let currentCode = null;
+
+    // Տրական հոլով. Նարեկ → Նարեկին, Լիլիա → Լիլիային, Քրիստինե → Քրիստինեին
+    function dative(name) {
+      return /ա$/.test(name) ? name + 'յին' : name + 'ին';
+    }
 
     Santa.snow(28);
 
@@ -173,7 +176,7 @@
       currentCode = code;
       msg.textContent = '';
       $('meName').textContent = res.me;
-      $('toName').textContent = res.to;
+      $('toName').textContent = dative(res.to) + ' 🎁';
       $('toName2').textContent = res.to;
       $('taskText').textContent = res.task;
       $('myCode').textContent = code;
