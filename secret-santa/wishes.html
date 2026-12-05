@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f3d2e" />
+  <meta name="robots" content="noindex" />
+  <title>Բոլորի ցանկությունները 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="emoji">📜</div>
+      <h1>Բոլորի ցանկությունները</h1>
+      <p class="subtitle">Այստեղ բոլորը տեսնում են բոլորի ցանկությունները</p>
+    </header>
+
+    <nav class="tabs">
+      <a href="index.html">🎁 Իմ զույգը</a>
+      <a href="wishes.html" class="active">📜 Բոլորի ցանկությունները</a>
+    </nav>
+
+    <p class="msg" id="status" role="status"></p>
+    <div class="grid" id="grid"></div>
+
+    <button class="btn gold" id="refreshBtn" type="button">🔄 Թարմացնել</button>
+
+    <footer>Քո ցանկությունները գրելու համար բաց քո անհատական հղումը 🎅</footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const grid = document.getElementById('grid');
+    const status = document.getElementById('status');
+    const names = (window.SANTA_DATA && window.SANTA_DATA.participants) ||
+      ['Լիլիա', 'Գոռ', 'Անահիտ', 'Եվա', 'Հրանտ', 'Քրիստինե', 'Նարեկ', 'Արմիդա'];
+
+    Santa.snow(22);
+
+    function fmt(d) {
+      const m = ['հունվարի', 'փետրվարի', 'մարտի', 'ապրիլի', 'մայիսի', 'հունիսի', 'հուլիսի', 'օգոստոսի', 'սեպտեմբերի', 'հոկտեմբերի', 'նոյեմբերի', 'դեկտեմբերի'];
+      const t = new Date(d);
+      if (isNaN(t)) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return t.getDate() + ' ' + m[t.getMonth()] + ', ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+    }
+
+    function render(map) {
+      grid.replaceChildren();
+      names.forEach((name, i) => {
+        const card = document.createElement('article');
+        card.className = 'card person pop';
+        card.style.animationDelay = i * 0.06 + 's';
+        const h = document.createElement('h3');
+        h.textContent = '🎅 ' + name;
+        const body = document.createElement('div');
+        const row = map[name];
+        Santa.renderWishList(body, row && row.wishes, 'Դեռ չի գրել 🤔');
+        card.append(h, body);
+        if (row && row.wishes && row.updated_at) {
+          const u = document.createElement('div');
+          u.className = 'updated';
+          u.textContent = 'Թարմացվել է՝ ' + fmt(row.updated_at);
+          card.appendChild(u);
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    async function load() {
+      if (!Santa.dbReady()) {
+        status.textContent = 'Supabase-ը դեռ կարգավորված չէ (config.js)։';
+        status.className = 'msg error';
+        render({});
+        return;
+      }
+      status.textContent = 'Բեռնվում է…';
+      status.className = 'msg';
+      try {
+        render(await Santa.fetchWishes());
+        status.textContent = '';
+      } catch (e) {
+        status.textContent = 'Չհաջողվեց բեռնել 😕';
+        status.className = 'msg error';
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', load);
+    setInterval(() => { if (!document.hidden) load(); }, 30000);
+    load();
+  })();
+  </script>
+</body>
+</html>

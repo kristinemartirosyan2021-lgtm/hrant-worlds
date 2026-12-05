@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f3d2e" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Գաղտնի Ձմեռ Պապ 🎅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="emoji">🎅</div>
+      <h1>Գաղտնի Ձմեռ Պապ</h1>
+      <p class="subtitle">Մուտքագրիր քո գաղտնի կոդը և իմացիր, թե ում ես նվեր տալիս</p>
+    </header>
+
+    <nav class="tabs">
+      <a href="index.html" class="active">🎁 Իմ զույգը</a>
+      <a href="wishes.html">📜 Բոլորի ցանկությունները</a>
+    </nav>
+
+    <!-- Կոդի մուտքագրում -->
+    <section id="login" class="card">
+      <form id="codeForm" autocomplete="off">
+        <label for="code">Քո գաղտնի կոդը (6 նիշ)</label>
+        <input id="code" type="text" inputmode="text" maxlength="12" placeholder="••••••" autocapitalize="characters" spellcheck="false" required />
+        <button class="btn" type="submit" id="openBtn">Բացել նվերը 🎁</button>
+        <p class="msg" id="loginMsg" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Արդյունք -->
+    <section id="result" class="hidden" aria-live="polite">
+      <div class="gift-anim" id="giftAnim">🎁</div>
+
+      <div id="resultBody" class="hidden">
+        <p class="hello pop">Բարև, <strong id="meName"></strong> 👋</p>
+
+        <div class="card reveal pop d1">
+          <span class="label">Դու նվեր ես տալիս՝</span><br />
+          <span class="name" id="toName"></span>
+        </div>
+
+        <div class="card pop d2">
+          <h2>📝 Ի՞նչ է ուզում <span id="toName2"></span></h2>
+          <div id="pairWishes"><p class="empty">Բեռնվում է…</p></div>
+        </div>
+
+        <div class="card task pop d3">
+          <h2>🎁 Քո առաջադրանքը</h2>
+          <p id="taskText"></p>
+        </div>
+
+        <div class="card pop d4">
+          <h2>✨ Ի՞նչ կուզենայիր ստանալ</h2>
+          <label for="myWishes" class="hint" style="font-weight:400">Ամեն ցանկություն գրիր նոր տողում։ Քո Ձմեռ Պապը կտեսնի այն։</label>
+          <textarea id="myWishes" maxlength="2000" placeholder="Օրինակ՝&#10;Գիրք Թումանյանի մասին&#10;Տաք գուլպաներ&#10;Լավ սուրճ"></textarea>
+          <button class="btn gold" id="saveBtn" type="button">Պահպանել 💾</button>
+          <p class="msg" id="saveMsg" role="status"></p>
+        </div>
+
+        <button class="btn ghost" id="hideBtn" type="button">🙈 Թաքցնել</button>
+      </div>
+    </section>
+
+    <footer>Շնորհավոր Նոր տարի և Սուրբ Ծնունդ 🎄</footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    let currentCode = null;
+
+    Santa.snow(28);
+
+    if (!window.SANTA_DATA) {
+      $('loginMsg').textContent = 'Վիճակահանությունը դեռ չի արվել (data.js չկա)։';
+      $('loginMsg').className = 'msg error';
+      $('openBtn').disabled = true;
+    }
+
+    function confetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const box = document.createElement('div');
+      box.className = 'confetti';
+      const colors = ['#c8102e', '#e3b341', '#ffffff', '#2e8b57'];
+      for (let i = 0; i < 60; i++) {
+        const s = document.createElement('span');
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.background = colors[i % colors.length];
+        s.style.animationDelay = Math.random() * 0.6 + 's';
+        s.style.animationDuration = 1.8 + Math.random() * 1.4 + 's';
+        box.appendChild(s);
+      }
+      document.body.appendChild(box);
+      setTimeout(() => box.remove(), 4000);
+    }
+
+    async function loadWishes(me, to) {
+      if (!Santa.dbReady()) {
+        $('pairWishes').innerHTML = '';
+        Santa.renderWishList($('pairWishes'), '', 'Ցանկությունների բազան դեռ միացված չէ։');
+        $('saveBtn').disabled = true;
+        $('saveMsg').textContent = 'Supabase-ը դեռ կարգավորված չէ (config.js)։';
+        $('saveMsg').className = 'msg error';
+        return;
+      }
+      try {
+        const all = await Santa.fetchWishes();
+        Santa.renderWishList($('pairWishes'), all[to] && all[to].wishes, 'Դեռ չի գրել 🤔');
+        $('myWishes').value = (all[me] && all[me].wishes) || '';
+      } catch (e) {
+        Santa.renderWishList($('pairWishes'), '', 'Չհաջողվեց բեռնել ցանկությունները 😕');
+      }
+    }
+
+    async function open(rawCode) {
+      const code = Santa.normalizeCode(rawCode);
+      const msg = $('loginMsg');
+      if (code.length !== 6) {
+        msg.textContent = 'Կոդը պետք է լինի 6 նիշ։';
+        msg.className = 'msg error';
+        return;
+      }
+      $('openBtn').disabled = true;
+      msg.textContent = 'Ստուգում եմ… 🔐';
+      msg.className = 'msg';
+
+      let res = null;
+      try { res = await Santa.unlock(code); } catch (e) { res = null; }
+      $('openBtn').disabled = false;
+
+      if (!res) {
+        msg.textContent = 'Սխալ կոդ 😕 Ստուգիր ու նորից փորձիր։';
+        msg.className = 'msg error';
+        return;
+      }
+
+      currentCode = code;
+      msg.textContent = '';
+      $('meName').textContent = res.me;
+      $('toName').textContent = res.to;
+      $('toName2').textContent = res.to;
+      $('taskText').textContent = res.task;
+      $('saveMsg').textContent = '';
+
+      $('login').classList.add('hidden');
+      $('result').classList.remove('hidden');
+      $('resultBody').classList.add('hidden');
+      const gift = $('giftAnim');
+      gift.classList.remove('hidden', 'shake');
+      void gift.offsetWidth; // վերագործարկել անիմացիան
+      gift.classList.add('shake');
+
+      loadWishes(res.me, res.to);
+
+      setTimeout(() => {
+        gift.classList.add('hidden');
+        $('resultBody').classList.remove('hidden');
+        confetti();
+      }, 900);
+    }
+
+    function hide() {
+      currentCode = null;
+      $('result').classList.add('hidden');
+      $('login').classList.remove('hidden');
+      $('code').value = '';
+      $('myWishes').value = '';
+      ['meName', 'toName', 'toName2', 'taskText'].forEach((id) => ($(id).textContent = ''));
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function save() {
+      if (!currentCode) return;
+      const btn = $('saveBtn');
+      const msg = $('saveMsg');
+      btn.disabled = true;
+      msg.textContent = 'Պահպանում եմ…';
+      msg.className = 'msg';
+      try {
+        await Santa.saveWish(currentCode, $('myWishes').value.trim());
+        msg.textContent = 'Պահպանված է ✅ Կարող ես ցանկացած պահի խմբագրել։';
+        msg.className = 'msg ok';
+      } catch (e) {
+        msg.textContent = 'Չհաջողվեց պահպանել 😕 Փորձիր մի փոքր ուշ։';
+        msg.className = 'msg error';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    $('codeForm').addEventListener('submit', (e) => { e.preventDefault(); open($('code').value); });
+    $('hideBtn').addEventListener('click', hide);
+    $('saveBtn').addEventListener('click', save);
+
+    // index.html#ԿՈԴ → ավտոմատ բացել
+    function fromHash() {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (h && window.SANTA_DATA) {
+        $('code').value = Santa.normalizeCode(h);
+        open(h);
+      }
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  })();
+  </script>
+</body>
+</html>
