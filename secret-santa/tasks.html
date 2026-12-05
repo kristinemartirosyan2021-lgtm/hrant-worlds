@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f3d2e" />
+  <meta name="robots" content="noindex" />
+  <title>Գաղտնի առաջադրանքներ 🎁</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;700;800&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .box {
+      min-height: 110px;
+      font: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid var(--gold);
+      color: #fff;
+      cursor: pointer;
+      background:
+        linear-gradient(90deg, transparent 44%, var(--gold) 44%, var(--gold) 56%, transparent 56%),
+        linear-gradient(180deg, var(--red), var(--red-dark));
+      box-shadow: 0 6px 0 #6d0818, 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+    .box { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
+    .box span { display: block; font-size: 40px; line-height: 1.1; }
+    .box:active { transform: translateY(3px); box-shadow: 0 2px 0 #6d0818; }
+    .box.opened { background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.2); color: var(--muted); box-shadow: none; cursor: default; font-size: 18px; font-weight: 600; }
+    .reveal-task { text-align: center; }
+    .reveal-task .num { font-size: 18px; color: var(--gold-soft); }
+    .reveal-task .text {
+      margin: 14px 0 6px;
+      padding: 18px;
+      background: var(--cream);
+      color: var(--red-dark);
+      border-radius: 14px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .small-link { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; margin: 24px auto 0; display: block; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="emoji">🎁</div>
+      <h1>Գաղտնի առաջադրանքներ</h1>
+      <p class="subtitle">Ընտրիր մեկ տուփ և բաց քո առաջադրանքը</p>
+    </header>
+
+    <section id="pick">
+      <p class="hint" style="text-align:center;margin:0 0 14px">Ամեն տուփ բացվում է միայն մեկ անգամ։ Կարդալուց հետո սեղմիր «Թաքցնել» և հեռախոսը փոխանցիր հաջորդին։</p>
+      <div class="boxes" id="boxes"></div>
+      <p class="msg" id="doneMsg"></p>
+      <button class="small-link" id="resetBtn" type="button">↺ Սկսել նորից (նոր առաջադրանքներով)</button>
+    </section>
+
+    <section id="result" class="hidden">
+      <div class="gift-anim shake" id="giftAnim">🎁</div>
+      <div id="resultBody" class="hidden">
+        <div class="card task reveal-task pop">
+          <div class="num" id="boxNum"></div>
+          <h2 style="margin-top:6px">🎁 Քո առաջադրանքը</h2>
+          <div class="text" id="taskText"></div>
+          <p class="hint">Հիշիր կամ լուսանկարիր 📸</p>
+        </div>
+        <button class="btn ghost pop d1" id="hideBtn" type="button">🙈 Թաքցնել</button>
+      </div>
+    </section>
+
+    <footer>Շնորհավոր Նոր տարի և Սուրբ Ծնունդ 🎄</footer>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const COUNT = 8;
+    const KEY = 'santa-tasks-v1';
+    const TASKS = [
+      'Նվերը փաթաթիր ամենաանսովոր ձևով՝ թերթով, քարտեզով կամ շարֆով',
+      'Նվերին կցիր ձեռքով գրված 4 տողանոց բանաստեղծություն',
+      'Նվերը պիտի լինի ինչ-որ կարմիր բան',
+      'Նվերի հետ ուղարկիր հանելուկ, որ նա գուշակի, թե ով ես',
+      'Նվերը պիտի սկսվի նրա անվան առաջին տառով',
+      'Ինչ-որ բան ձեռքով պատրաստիր՝ քարտ, թխվածք կամ նկար',
+      'Բուն նվերի կողքին թաքցրու մի ծիծաղելի նվեր',
+      'Փաթաթիր տուփի մեջ տուփ, տուփի մեջ տուփ',
+      'Կցիր նամակ Ձմեռ Պապի անունից',
+      'Նվերը կապ ունենա նրա սիրած ֆիլմի, երգի կամ հոբբիի հետ',
+      'Ուղարկիր 3 հուշում քո մասին, որոնցից մեկը սուտ է',
+      'Կցիր «խոստման տոմս» (օրինակ՝ «մեկ սուրճ ինձանից»)',
+      'Փաթեթավորիր առանց սովորական փաթեթավորման թղթի',
+    ];
+
+    function randInt(n) {
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      return a[0] % n;
+    }
+
+    // Պատահական 8 առաջադրանք՝ առանց կրկնության։ Պահվում է այս հեռախոսում։
+    function newGame() {
+      const idx = TASKS.map((_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      const game = { tasks: idx.slice(0, COUNT), opened: [] };
+      localStorage.setItem(KEY, JSON.stringify(game));
+      return game;
+    }
+
+    function loadGame() {
+      try {
+        const g = JSON.parse(localStorage.getItem(KEY));
+        if (g && Array.isArray(g.tasks) && g.tasks.length === COUNT) return g;
+      } catch (_) {}
+      return newGame();
+    }
+
+    let game = loadGame();
+
+    function render() {
+      const box = $('boxes');
+      box.replaceChildren();
+      for (let i = 0; i < COUNT; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const opened = game.opened.includes(i);
+        b.className = 'box' + (opened ? ' opened' : '');
+        b.disabled = opened;
+        if (opened) {
+          b.textContent = '✅ Բացված է';
+        } else {
+          const n = document.createElement('span');
+          n.textContent = i + 1;
+          b.append(n, 'տուփ');
+        }
+        b.addEventListener('click', () => openBox(i));
+        box.appendChild(b);
+      }
+      const left = COUNT - game.opened.length;
+      $('doneMsg').textContent = left === 0 ? 'Բոլոր տուփերը բացված են 🎉 Հաջողություն բոլորին։' : '';
+      $('doneMsg').className = 'msg ok';
+    }
+
+    function openBox(i) {
+      if (game.opened.includes(i)) return;
+      game.opened.push(i);
+      localStorage.setItem(KEY, JSON.stringify(game));
+      $('boxNum').textContent = 'Տուփ № ' + (i + 1);
+      $('taskText').textContent = TASKS[game.tasks[i]];
+      $('pick').classList.add('hidden');
+      $('result').classList.remove('hidden');
+      $('resultBody').classList.add('hidden');
+      const gift = $('giftAnim');
+      gift.classList.remove('hidden', 'shake');
+      void gift.offsetWidth;
+      gift.classList.add('shake');
+      window.scrollTo({ top: 0 });
+      setTimeout(() => {
+        gift.classList.add('hidden');
+        $('resultBody').classList.remove('hidden');
+      }, 900);
+    }
+
+    $('hideBtn').addEventListener('click', () => {
+      $('taskText').textContent = '';
+      $('result').classList.add('hidden');
+      $('pick').classList.remove('hidden');
+      render();
+      window.scrollTo({ top: 0 });
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      if (confirm('Սկսե՞լ նորից։ Բոլոր տուփերը կփակվեն և առաջադրանքները կխառնվեն նորից։')) {
+        game = newGame();
+        render();
+      }
+    });
+
+    Santa.snow(24);
+    render();
+  })();
+  </script>
+</body>
+</html>

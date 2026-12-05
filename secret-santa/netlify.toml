@@ -1,5 +1,5 @@
 [build]
-  command = "mkdir -p dist && cp index.html wishes.html style.css common.js config.js data.js dist/"
+  command = "mkdir -p dist && cp index.html wishes.html tasks.html style.css common.js config.js data.js dist/"
   publish = "dist"
   functions = "netlify/functions"
 
