@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Լրտես — բառախաղ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;800&family=Noto+Serif+Armenian:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful-secret party game, a whisper among friends
+   IDEA: a classified case folder passed hand to hand
+   PICTURE: the kraft dossier card with a red stamp, held to reveal
+   COLOUR and TYPE: kraft #dcb878, stamp red #c8102e, ink #1d1a16; Noto Serif Armenian 900 + Noto Sans Armenian
+   LAYOUT: one centred column, folder in the middle, controls below */
+:root{color-scheme:light dark;--bg:light-dark(#efe6d2,#17130f);--ink:light-dark(#1d1a16,#f1e8d6);--mute:light-dark(#6b604f,#b3a68e);
+--kraft:#dcb878;--kraft2:#c9a25f;--kdark:#8a6a35;--red:#c8102e;--line:light-dark(#d5c7aa,#3a3128);--card:light-dark(#fffaf0,#221c16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Armenian",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:clamp(20px,4vw,40px) 16px 48px}
+h1,h2{font-family:"Noto Serif Armenian",Georgia,serif;font-weight:900;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,8vw,48px)}h2{font-size:clamp(24px,5vw,32px)}
+.sub{color:var(--mute);margin:6px 0 20px}
+.scr{display:none}.scr.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.scr.on{animation:none}.folder{transition:none!important}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.lbl{font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hint{font-size:14px;color:var(--mute)}
+.step{display:flex;align-items:center;gap:6px}
+.step b{min-width:2.2em;text-align:center;font-size:22px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:0;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.rnd{width:44px;height:44px;background:var(--kraft);color:#1d1a16;font-size:22px;font-weight:800}
+.big{display:block;width:100%;padding:14px;background:var(--red);color:#fff;font-weight:800;font-size:18px;margin-top:12px}
+.big:disabled{opacity:.35;cursor:default}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:10px 16px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:8px 14px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:600}
+.chip[aria-pressed=true]{background:var(--kraft);border-color:var(--kraft2);color:#1d1a16}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.sw input{width:24px;height:24px;accent-color:var(--red);flex:none}
+.err{color:var(--red);font-weight:600;min-height:1.5em;margin:8px 0 0}
+/* the folder */
+.folder{position:relative;margin:34px auto 10px;width:min(100%,400px);aspect-ratio:4/3.1;background:linear-gradient(160deg,var(--kraft),var(--kraft2));
+border-radius:6px 14px 14px 14px;box-shadow:0 18px 30px -12px #0007,inset 0 1px #fff6;touch-action:none;user-select:none;-webkit-user-select:none;
+display:grid;place-items:center;text-align:center;color:#1d1a16;padding:22px;cursor:pointer;transition:transform .15s}
+.folder::before{content:"";position:absolute;left:0;top:-22px;width:42%;height:24px;background:var(--kraft);border-radius:10px 10px 0 0}
+.folder::after{content:"";position:absolute;inset:12px;border:2px dashed #8a6a3566;border-radius:8px;pointer-events:none}
+.folder:active{transform:scale(.98)}
+.stamp{display:inline-block;border:4px solid var(--red);color:var(--red);font:900 clamp(22px,6vw,32px)/1 "Noto Serif Armenian",serif;padding:8px 16px;border-radius:8px;transform:rotate(-8deg);opacity:.9}
+.who{font-size:15px;color:#4a3a20;margin-top:14px}
+.paper{position:absolute;inset:16px;background:#fffaf0;border-radius:6px;display:none;place-items:center;padding:16px;box-shadow:0 4px 10px #0003}
+.folder.open .paper{display:grid}
+.word{font:900 clamp(30px,9vw,46px)/1.1 "Noto Serif Armenian",serif;color:#1d1a16;overflow-wrap:anywhere}
+.spy .word{color:var(--red)}
+.cat{font-size:14px;color:#6b604f;margin-top:8px}
+.prog{display:flex;gap:4px;justify-content:center;margin-top:10px}.prog i{width:10px;height:10px;border-radius:50%;background:var(--line)}.prog i.d{background:var(--red)}
+.timer{font:900 clamp(64px,22vw,120px)/1 "Noto Serif Armenian",serif;text-align:center;margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.vote{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.vote button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:10px;font-weight:600}
+.vote button.out{opacity:.35;text-decoration:line-through}
+.res{text-align:center;padding:10px 0}
+.res .stamp{margin:10px 0 16px}
+ol{padding-inline-start:1.3em;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+
+<section class="scr on" id="setup">
+  <h1>Լրտես</h1>
+  <p class="sub">Բոլորը ստանում են նույն բառը, բացի լրտեսից։ Գտեք նրան, մինչև նա կգուշակի բառը։</p>
+
+  <div class="box">
+    <div class="lbl">Խաղացողներ <span class="step"><button class="rnd" data-d="-1" data-k="n" aria-label="Պակասեցնել">−</button><b id="nV">5</b><button class="rnd" data-d="1" data-k="n" aria-label="Ավելացնել">+</button></span></div>
+    <div class="names" id="names"></div>
+  </div>
+
+  <div class="box">
+    <div class="lbl">Լրտեսներ <span class="step"><button class="rnd" data-d="-1" data-k="s" aria-label="Պակասեցնել">−</button><b id="sV">1</b><button class="rnd" data-d="1" data-k="s" aria-label="Ավելացնել">+</button></span></div>
+    <div class="lbl" style="margin-top:12px">Ժամանակ (րոպե) <span class="step"><button class="rnd" data-d="-1" data-k="t" aria-label="Պակասեցնել">−</button><b id="tV">5</b><button class="rnd" data-d="1" data-k="t" aria-label="Ավելացնել">+</button></span></div>
+  </div>
+
+  <div class="box">
+    <div class="lbl">Թեմաներ</div>
+    <div class="chips" id="cats"></div>
+    <textarea id="own" placeholder="Գրիր քո բառերը՝ ստորակետով կամ նոր տողով" style="display:none;margin-top:10px"></textarea>
+  </div>
+
+  <div class="box">
+    <label class="sw"><span>Լրտեսին ցույց տալ թեման<br><span class="hint">Օրինակ՝ «Կենդանիներ»։ Ավելի հեշտ է լրտեսի համար։</span></span><input type="checkbox" id="showCat" checked></label>
+    <label class="sw"><span>Խորամանկ ռեժիմ<br><span class="hint">Լրտեսը ստանում է նույն թեմայից ուրիշ բառ և չգիտի, որ լրտես է։</span></span><input type="checkbox" id="tricky"></label>
+  </div>
+
+  <p class="err" id="err"></p>
+  <button class="big" id="start">Սկսել խաղը</button>
+  <details class="box"><summary><b>Կանոններ</b></summary>
+    <ol>
+      <li>Հեռախոսը փոխանցեք իրար։ Յուրաքանչյուրը սեղմում ու պահում է թղթապանակը և տեսնում իր բառը։</li>
+      <li>Բոլորը նույն բառն ունեն, լրտեսը՝ ոչ։</li>
+      <li>Հերթով ասեք մեկական բառ կամ տվեք հարց, որը ցույց կտա, որ գիտեք բառը, բայց չի բացահայտի այն։</li>
+      <li>Ժամանակի վերջում քվեարկեք՝ ով է լրտեսը։</li>
+      <li>Եթե լրտեսին բռնեցիք, նա դեռ կարող է գուշակել բառը և հաղթել։</li>
+    </ol>
+  </details>
+</section>
+
+<section class="scr" id="pass">
+  <h2 id="pTitle">Փոխանցիր հեռախոսը</h2>
+  <p class="sub" id="pSub">Սեղմիր ու պահիր թղթապանակը, որ տեսնես բառը։ Ուրիշները թող չնայեն։</p>
+  <div class="folder" id="folder" tabindex="0" role="button" aria-label="Սեղմիր ու պահիր բառը տեսնելու համար">
+    <div><span class="stamp">ԳԱՂՏՆԻ</span><div class="who" id="who"></div></div>
+    <div class="paper" id="paper"><div><div class="word" id="word"></div><div class="cat" id="cat"></div></div></div>
+  </div>
+  <div class="prog" id="prog"></div>
+  <button class="big" id="next" disabled>Հիշեցի, հաջորդը</button>
+</section>
+
+<section class="scr" id="talk">
+  <h2>Քննարկում</h2>
+  <p class="sub" id="first"></p>
+  <div class="timer" id="clock">5:00</div>
+  <div class="row"><button class="ghost" id="pause">Դադար</button><button class="ghost" id="plus">+1 րոպե</button></div>
+  <button class="big" id="toVote">Քվեարկել</button>
+</section>
+
+<section class="scr" id="voteS">
+  <h2>Ո՞վ է լրտեսը</h2>
+  <p class="sub">Համաձայնեցեք և սեղմեք կասկածյալի անունը։</p>
+  <div class="vote" id="vote"></div>
+</section>
+
+<section class="scr" id="end">
+  <div class="res" id="res"></div>
+  <div class="row"><button class="big" id="again">Նոր խաղ</button></div>
+  <button class="ghost" id="back" style="width:100%;margin-top:10px">Կարգավորումներ</button>
+</section>
+
+</main>
+<script>
+{
+const W={
+ "Տեղեր":"Դպրոց,Հիվանդանոց,Օդանավակայան,Լողափ,Կինոթատրոն,Ռեստորան,Սուպերմարկետ,Զբոսայգի,Թանգարան,Գրադարան,Մարզադահլիճ,Բանկ,Կրկես,Գնացք,Ինքնաթիռ,Եկեղեցի,Ոստիկանություն,Հյուրանոց,Ֆերմա,Կենդանաբանական այգի,Համալսարան,Վարսավիրանոց,Դեղատուն,Շուկա",
+ "Ուտելիք":"Խորոված,Տոլմա,Լավաշ,Խաշ,Գաթա,Պիցցա,Պաղպաղակ,Սպաս,Ժենգյալով հաց,Բաստուրմա,Հարիսա,Մանթի,Շաուրմա,Բորշ,Թան,Ձմերուկ,Շոկոլադ,Ծիրան,Նուռ,Լահմաջո,Մածուն,Սուջուխ,Փախլավա,Կարտոֆիլ ֆրի",
+ "Կենդանիներ":"Առյուծ,Փիղ,Կատու,Շուն,Ձի,Կով,Ոչխար,Գայլ,Աղվես,Արջ,Նապաստակ,Կապիկ,Ընձառյուծ,Արծիվ,Դելֆին,Շնաձուկ,Օձ,Կրիա,Ընձուղտ,Պինգվին,Սկյուռ,Բու,Ուղտ,Կոկորդիլոս",
+ "Մասնագիտություններ":"Բժիշկ,Ուսուցիչ,Ոստիկան,Հրշեջ,Խոհարար,Օդաչու,Ծրագրավորող,Վարորդ,Դերասան,Երգիչ,Նկարիչ,Ատամնաբույժ,Վարսահարդար,Փաստաբան,Լրագրող,Ֆուտբոլիստ,Ճարտարապետ,Ֆերմեր,Տիեզերագնաց,Լուսանկարիչ,Մատուցող,Դերձակ,Շինարար,Զինվոր",
+ "Առարկաներ":"Հեռախոս,Աթոռ,Սեղան,Լամպ,Ժամացույց,Հայելի,Անձրևանոց,Գիրք,Մատիտ,Բաժակ,Դանակ,Բարձ,Սառնարան,Լվացքի մեքենա,Հեռուստացույց,Բանալի,Ակնոց,Պայուսակ,Մկրատ,Գդալ,Վերմակ,Ատամի խոզանակ,Համակարգիչ,Հեծանիվ",
+ "Սպորտ":"Ֆուտբոլ,Բասկետբոլ,Շախմատ,Լող,Բռնցքամարտ,Թենիս,Վոլեյբոլ,Դահուկ,Ըմբշամարտ,Ծանրամարտ,Հեծանվասպորտ,Վազք,Պար,Ձկնորսություն,Սքեյթբորդ,Գոլֆ,Յոգա,Մարմնամարզություն,Նետաձգություն,Լեռնագնացություն",
+ "Հայաստան":"Արարատ,Սևանա լիճ,Գառնի,Գեղարդ,Տաթև,Մատենադարան,Կասկադ,Հյուսիսային պողոտա,Էջմիածին,Խոր Վիրապ,Ջերմուկ,Դիլիջան,Գյումրի,Վերնիսաժ,Ծիծեռնակաբերդ,Զվարթնոց,Նորավանք,Հաղպատ,Ամբերդ,Քարահունջ,Ծաղկաձոր,Օպերա"
+};
+const OWN="Իմ բառերը";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rand=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let st={n:5,s:1,t:5,names:[],cats:Object.keys(W),own:"",showCat:true,tricky:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem("spy-set")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("spy-set",JSON.stringify(st))}catch(e){}};
+const maxS=()=>Math.max(1,Math.min(3,Math.floor((st.n-1)/2)));
+let g=null,timer=null,left=0,ac=null;
+
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function art(n){return n+(/[աեէըիոօւ]$/i.test(n)?"ն":"-ը")}
+function nameOf(i){return (st.names[i]||"").trim()||"Խաղացող "+(i+1)}
+
+function renderSetup(){
+  st.s=Math.min(st.s,maxS());
+  $("nV").textContent=st.n;$("sV").textContent=st.s;$("tV").textContent=st.t||"—";
+  const box=$("names");
+  const vals=[...box.querySelectorAll("input")].map(i=>i.value);
+  vals.forEach((v,i)=>st.names[i]=v);
+  box.innerHTML=Array.from({length:st.n},(_,i)=>`<input id="nm${i}" data-i="${i}" placeholder="Խաղացող ${i+1}" value="${esc(st.names[i]||"")}" aria-label="Խաղացող ${i+1}-ի անունը">`).join("");
+  $("cats").innerHTML=[...Object.keys(W),OWN].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${st.cats.includes(c)}">${esc(c)}</button>`).join("");
+  $("own").style.display=st.cats.includes(OWN)?"block":"none";$("own").value=st.own;
+  $("showCat").checked=st.showCat;$("tricky").checked=st.tricky;
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-k]");
+  if(b){const k=b.dataset.k,d=+b.dataset.d;
+    if(k==="n")st.n=Math.max(3,Math.min(15,st.n+d));
+    if(k==="s")st.s=Math.max(1,Math.min(maxS(),st.s+d));
+    if(k==="t")st.t=Math.max(0,Math.min(15,st.t+d));
+    renderSetup();save();return}
+  const c=e.target.closest("[data-c]");
+  if(c){const n=c.dataset.c;st.cats=st.cats.includes(n)?st.cats.filter(x=>x!==n):[...st.cats,n];renderSetup();save()}
+});
+$("names").addEventListener("input",e=>{st.names[+e.target.dataset.i]=e.target.value;save()});
+$("own").addEventListener("input",e=>{st.own=e.target.value;save()});
+$("showCat").onchange=e=>{st.showCat=e.target.checked;save()};
+$("tricky").onchange=e=>{st.tricky=e.target.checked;save()};
+
+function ownWords(){return [...new Set(st.own.split(/[,\n،]+/).map(s=>s.trim()).filter(Boolean))]}
+
+function newGame(){
+  const pool=[];
+  st.cats.forEach(c=>{const ws=c===OWN?ownWords():W[c]?.split(",")||[];if(ws.length>=2)pool.push([c,ws])});
+  if(!pool.length){$("err").textContent=st.cats.includes(OWN)?"Գրիր առնվազն 2 բառ կամ ընտրիր թեմա։":"Ընտրիր առնվազն մեկ թեմա։";return}
+  $("err").textContent="";
+  const [cat,ws]=pool[rand(pool.length)];
+  const w=shuffle(ws);
+  const spies=shuffle([...Array(st.n).keys()]).slice(0,st.s);
+  g={cat,word:w[0],fake:w[1],spies,i:0,seen:false,out:[]};
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  showPass();
+}
+
+function showPass(){
+  const i=g.i;
+  $("pTitle").textContent="Փոխանցիր՝ "+nameOf(i);
+  $("who").textContent=nameOf(i)+" · "+(i+1)+"/"+st.n;
+  const spy=g.spies.includes(i);
+  const f=$("folder");f.classList.remove("open","spy");
+  if(spy&&!st.tricky){f.classList.add("spy");$("word").textContent="Դու լրտեսն ես";
+    $("cat").textContent=st.showCat?"Թեման՝ "+g.cat:"Գուշակիր բառը, մի մատնվիր"}
+  else{$("word").textContent=spy?g.fake:g.word;$("cat").textContent=st.showCat||st.tricky?"Թեման՝ "+g.cat:""}
+  g.seen=false;$("next").disabled=true;
+  $("next").textContent=i===st.n-1?"Հիշեցի, սկսել քննարկումը":"Հիշեցի, հաջորդը";
+  $("prog").innerHTML=Array.from({length:st.n},(_,k)=>`<i class="${k<i?"d":""}"></i>`).join("");
+  show("pass");
+}
+const f=$("folder");
+const open=e=>{e.preventDefault();f.classList.add("open");g.seen=true;$("next").disabled=false};
+const close=()=>f.classList.remove("open");
+f.addEventListener("pointerdown",open);
+["pointerup","pointerleave","pointercancel"].forEach(t=>f.addEventListener(t,close));
+f.addEventListener("contextmenu",e=>e.preventDefault());
+f.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")open(e)});
+f.addEventListener("keyup",close);
+$("next").onclick=()=>{close();if(g.i<st.n-1){g.i++;showPass()}else startTalk()};
+
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function beep(){if(!ac)return;try{[0,.3,.6].forEach(d=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=880;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.2,ac.currentTime+d);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.25);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.25)})}catch(e){}}
+function tick(){
+  $("clock").textContent=st.t?fmt(left):"∞";$("clock").classList.toggle("low",st.t&&left<=30);
+}
+function run(){clearInterval(timer);if(!st.t)return;timer=setInterval(()=>{left--;tick();if(left<=0){clearInterval(timer);beep();show("voteS");renderVote()}},1000)}
+function startTalk(){
+  $("first").textContent="Առաջինը հարց է տալիս՝ "+nameOf(rand(st.n))+"։ Հետո հերթը շարժվում է ժամացույցի սլաքի ուղղությամբ։";
+  left=st.t*60;tick();$("pause").textContent="Դադար";$("pause").style.display=$("plus").style.display=st.t?"":"none";
+  show("talk");run();
+}
+$("pause").onclick=()=>{if($("pause").textContent==="Դադար"){clearInterval(timer);$("pause").textContent="Շարունակել"}else{$("pause").textContent="Դադար";run()}};
+$("plus").onclick=()=>{left+=60;tick()};
+$("toVote").onclick=()=>{clearInterval(timer);renderVote();show("voteS")};
+
+function renderVote(){
+  $("vote").innerHTML=Array.from({length:st.n},(_,i)=>`<button data-v="${i}" class="${g.out.includes(i)?"out":""}" ${g.out.includes(i)?"disabled":""}>${esc(nameOf(i))}</button>`).join("");
+}
+$("vote").addEventListener("click",e=>{
+  const b=e.target.closest("[data-v]");if(!b)return;const i=+b.dataset.v;
+  g.out.push(i);
+  const caught=g.spies.filter(s=>g.out.includes(s)).length;
+  const isSpy=g.spies.includes(i);
+  const all=caught===g.spies.length;
+  const sp=g.spies.map(nameOf).map(esc).join(", ");
+  let h;
+  if(isSpy&&all){
+    h=`<span class="stamp">ԲՌՆՎԵՑ</span><h2>${esc(art(nameOf(i)))} լրտես էր</h2>
+       <p class="sub">Վերջին շանս՝ թող լրտեսը բարձրաձայն գուշակի բառը։ Հետո բացեք պատասխանը։</p>
+       <button class="big" id="showW">Ցույց տալ բառը</button><div id="wv"></div>`;
+  }else if(isSpy){
+    h=`<span class="stamp">ԲՌՆՎԵՑ</span><h2>${esc(art(nameOf(i)))} լրտես էր</h2>
+       <p class="sub">Բայց կա ևս ${g.spies.length-caught} լրտես։ Շարունակեք որոնել։</p>
+       <button class="big" id="more">Քվեարկել ևս մեկին</button>`;
+  }else{
+    h=`<span class="stamp">ՍԽԱԼ</span><h2>${esc(art(nameOf(i)))} լրտես չէր</h2>
+       <p class="sub">Լրտեսը հաղթեց։ Լրտես${g.spies.length>1?"ներն էին":"ն էր"}՝ <b>${sp}</b>։</p>
+       ${wordHtml()}`;
+  }
+  $("res").innerHTML=h;show("end");
+  const sw=$("showW");if(sw)sw.onclick=()=>{sw.remove();$("wv").innerHTML=wordHtml()};
+  const m=$("more");if(m)m.onclick=()=>{renderVote();show("voteS")};
+});
+function wordHtml(){return `<div class="box"><div class="hint">Թեման՝ ${esc(g.cat)}</div><div class="word" style="color:var(--ink)">${esc(g.word)}</div>${st.tricky?`<div class="hint">Լրտեսի բառը՝ ${esc(g.fake)}</div>`:""}</div>`}
+
+$("start").onclick=newGame;
+$("again").onclick=newGame;
+$("back").onclick=()=>{renderSetup();show("setup")};
+renderSetup();
+}
+</script>
+</body>
+</html>
