@@ -1,3 +1,6 @@
-# Գաղտնի ֆայլեր — մի հրապարակիր
 codes.sql
 links.txt
+netlify/lib/codes.mjs
+dist/
+node_modules/
+.netlify/

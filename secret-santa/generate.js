@@ -161,6 +161,17 @@ async function main() {
       ';\n'
   );
 
+  // Նույնը Netlify Function-ի համար (ՉՀՐԱՊԱՐԱԿԵԼ GitHub-ում, .gitignore-ում է)
+  const codeRows = sqlRows.map((r) => {
+    const [, name, s, h] = r.match(/\('([^']+)', '([0-9a-f]+)', '([0-9a-f]+)'\)/);
+    return { name, salt: s, code_hash: h };
+  });
+  fs.mkdirSync(path.join(dir, 'netlify', 'lib'), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, 'netlify', 'lib', 'codes.mjs'),
+    '// ՉՀՐԱՊԱՐԱԿԵԼ GitHub-ում։ Ստեղծված է generate.js-ով։\nexport default ' + JSON.stringify(codeRows, null, 2) + ';\n'
+  );
+
   // 5. Հղումներ
   const sep = baseUrl.endsWith('/') ? '' : baseUrl.endsWith('.html') ? '' : '/';
   const page = baseUrl.endsWith('.html') ? baseUrl : baseUrl + sep + 'index.html';
@@ -169,7 +180,7 @@ async function main() {
 
   console.log('\n🎅  Վիճակահանությունը պատրաստ է։ Անհատական հղումներ.\n');
   for (const l of lines) console.log('  ' + l);
-  console.log('\n✅ Ստեղծվեցին՝ data.js, codes.sql, links.txt');
+  console.log('\n✅ Ստեղծվեցին՝ data.js, codes.sql, netlify/lib/codes.mjs, links.txt');
   console.log('👉 codes.sql-ի պարունակությունը գործարկիր Supabase-ի SQL Editor-ում։');
   console.log('⚠️  codes.sql-ը և links.txt-ը մի հրապարակիր։\n');
 }

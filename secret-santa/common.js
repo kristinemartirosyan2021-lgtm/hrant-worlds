@@ -32,21 +32,25 @@
     return null;
   }
 
-  // ---- Supabase (ուղղակի REST, առանց գրադարանի) ----
+  // ---- Ցանկությունների բազա ----
+  // Լռելյայն՝ Netlify Function (/api/wishes)։ Եթե config.js-ում լրացված է
+  // Supabase-ը, օգտագործվում է այն։
   const cfg = () => window.SANTA_CONFIG || {};
-  const dbReady = () => Boolean(cfg().supabaseUrl && cfg().supabaseKey);
+  const useSupabase = () => Boolean(cfg().supabaseUrl && cfg().supabaseKey);
+  const dbReady = () => true;
 
-  function headers() {
+  function sbHeaders() {
     const k = cfg().supabaseKey;
     const h = { apikey: k, 'Content-Type': 'application/json' };
     if (k.startsWith('eyJ')) h.Authorization = 'Bearer ' + k; // հին «anon» JWT բանալի
     return h;
   }
-
-  const base = () => cfg().supabaseUrl.replace(/\/+$/, '');
+  const sbBase = () => cfg().supabaseUrl.replace(/\/+$/, '');
 
   async function fetchWishes() {
-    const r = await fetch(base() + '/rest/v1/wishes?select=name,wishes,updated_at', { headers: headers() });
+    const r = useSupabase()
+      ? await fetch(sbBase() + '/rest/v1/wishes?select=name,wishes,updated_at', { headers: sbHeaders() })
+      : await fetch('/api/wishes', { cache: 'no-store' });
     if (!r.ok) throw new Error('fetch ' + r.status);
     const rows = await r.json();
     const map = {};
@@ -55,11 +59,17 @@
   }
 
   async function saveWish(code, text) {
-    const r = await fetch(base() + '/rest/v1/rpc/save_wish', {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ p_code: code, p_wishes: text }),
-    });
+    const r = useSupabase()
+      ? await fetch(sbBase() + '/rest/v1/rpc/save_wish', {
+          method: 'POST',
+          headers: sbHeaders(),
+          body: JSON.stringify({ p_code: code, p_wishes: text }),
+        })
+      : await fetch('/api/wishes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, wishes: text }),
+        });
     if (!r.ok) throw new Error('save ' + r.status);
     return r.json();
   }
