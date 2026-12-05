@@ -124,7 +124,7 @@ ol{padding-inline-start:1.3em;margin:6px 0}
 
 <section class="scr" id="talk">
   <h2>Քննարկում</h2>
-  <p class="sub" id="first"></p>
+  <div class="sub" id="first"></div>
   <div class="timer" id="clock">5:00</div>
   <div class="row"><button class="ghost" id="pause">Դադար</button><button class="ghost" id="plus">+1 րոպե</button></div>
   <button class="big" id="toVote">Քվեարկել</button>
@@ -206,15 +206,15 @@ function newGame(){
   const [cat,ws]=pool[rand(pool.length)];
   const w=shuffle(ws);
   const spies=shuffle([...Array(st.n).keys()]).slice(0,st.s);
-  g={cat,word:w[0],fake:w[1],spies,i:0,seen:false,out:[]};
+  g={cat,word:w[0],fake:w[1],spies,order:shuffle([...Array(st.n).keys()]),i:0,seen:false,out:[]};
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   showPass();
 }
 
 function showPass(){
-  const i=g.i;
+  const i=g.order[g.i];
   $("pTitle").textContent="Փոխանցիր՝ "+nameOf(i);
-  $("who").textContent=nameOf(i)+" · "+(i+1)+"/"+st.n;
+  $("who").textContent=nameOf(i)+" · "+(g.i+1)+"/"+st.n;
   const spy=g.spies.includes(i);
   const f=$("folder");f.classList.remove("open","spy");
   if(spy&&!st.tricky){f.classList.add("spy");$("word").textContent="Դու լրտեսն ես";
@@ -222,7 +222,7 @@ function showPass(){
   else{$("word").textContent=spy?g.fake:g.word;$("cat").textContent=st.showCat||st.tricky?"Թեման՝ "+g.cat:""}
   g.seen=false;$("next").disabled=true;
   $("next").textContent=i===st.n-1?"Հիշեցի, սկսել քննարկումը":"Հիշեցի, հաջորդը";
-  $("prog").innerHTML=Array.from({length:st.n},(_,k)=>`<i class="${k<i?"d":""}"></i>`).join("");
+  $("prog").innerHTML=Array.from({length:st.n},(_,k)=>`<i class="${k<g.i?"d":""}"></i>`).join("");
   show("pass");
 }
 const f=$("folder");
@@ -242,7 +242,7 @@ function tick(){
 }
 function run(){clearInterval(timer);if(!st.t)return;timer=setInterval(()=>{left--;tick();if(left<=0){clearInterval(timer);beep();show("voteS");renderVote()}},1000)}
 function startTalk(){
-  $("first").textContent="Առաջինը հարց է տալիս՝ "+nameOf(rand(st.n))+"։ Հետո հերթը շարժվում է ժամացույցի սլաքի ուղղությամբ։";
+  $("first").innerHTML="Խոսելու հերթականությունը՝<ol>"+shuffle([...Array(st.n).keys()]).map(k=>"<li>"+esc(nameOf(k))+"</li>").join("")+"</ol>";
   left=st.t*60;tick();$("pause").textContent="Դադար";$("pause").style.display=$("plus").style.display=st.t?"":"none";
   show("talk");run();
 }
