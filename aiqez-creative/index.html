@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<title>Aiqez Creative</title>
+<meta name="claude:search" content="Website of Aiqez Creative, an Armenian studio for AI visuals, AI video and Reels editing. Visitors choose words to change a surreal hero picture, browse sample works, see the services and how a job runs, and compose a brief to send on Instagram. Bold red pages, heavy condensed Armenian type and 3D scenes with Ararat, a giant pomegranate, a mirror sphere and a door. A creative portfolio and landing page.">
+<meta name="description" content="Aiqez Creative. AI վիզուալներ, AI վիդեո և Reels մոնտաժ հայերեն։">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wdth,wght@62.5..100,400..900&family=Noto+Sans:wdth,wght@62.5..100,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <a class="logo" href="#top">Aiqez Creative</a>
+  <nav aria-label="Գլխավոր">
+    <a href="#works">Աշխատանքներ</a>
+    <a href="#services">Ծառայություններ</a>
+    <a href="#process">Ընթացք</a>
+    <a class="btn dark" href="#brief">Պատվիրել</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero band">
+  <div class="say">
+    <h1>Ասա՛ բառերով, կստանաս պատկեր</h1>
+    <p>AI վիզուալներ, վիդեո և Reels՝ քո բրենդի համար։ Փորձի՛ր հենց այստեղ, փոխի՛ր նախադասության բառերը։</p>
+    <form id="prompt" aria-label="Կազմիր տեսարանը">
+      <fieldset><legend>Ի՞նչ</legend><div data-k="o"></div></fieldset>
+      <fieldset><legend>Որտե՞ղ</legend><div data-k="p"></div></fieldset>
+      <fieldset><legend>Ե՞րբ</legend><div data-k="l"></div></fieldset>
+    </form>
+    <div class="row">
+      <a class="btn dark" href="#brief">Պատվիրել վիզուալ</a>
+      <button class="btn line" id="shuffle" type="button">Պատահական տեսարան</button>
+    </div>
+  </div>
+  <figure class="stage">
+    <div id="frame"><img src="img/ararat-nur-dusk.jpg" width="880" height="1100" alt="Հսկա նուռ Արարատի դիմաց մայրամուտին"></div>
+    <figcaption id="cap" aria-live="polite">Հսկա նուռ Արարատի դիմաց մայրամուտին</figcaption>
+  </figure>
+</section>
+
+<section id="works" class="works band">
+  <div class="head">
+    <h2>Նույն միտքը՝ տարբեր ձևաչափերով</h2>
+    <p>Սեղմի՛ր պատկերի վրա՝ մեծացնելու համար։ Սրանք ցուցադրական նմուշներ են, ոչ թե հաճախորդների պատվերներ։</p>
+  </div>
+  <div id="grid"></div>
+</section>
+
+<section id="services" class="services band">
+  <h2>Ի՞նչ ենք անում</h2>
+  <ul>
+    <li><h3>AI վիզուալներ</h3><p>Պատկերներ, որոնք հնարավոր չէ կամ շատ թանկ է նկարահանել՝ պաստառի, փոստի կամ կայքի համար։</p></li>
+    <li><h3>Ապրանքի նկարներ</h3><p>Քո ապրանքը ստուդիայում, անապատում կամ ծովի վրա՝ առանց նկարահանման օրվա։</p></li>
+    <li><h3>AI վիդեո</h3><p>Կարճ կինեմատոգրաֆիկ տեսարաններ՝ շարժվող տեսախցիկով և լույսով։</p></li>
+    <li><h3>Reels մոնտաժ</h3><p>Հայերեն hook առաջին երեք վայրկյանին, հայերեն ենթագրեր, զումեր և գունային մշակում։</p></li>
+  </ul>
+</section>
+
+<section class="reel band">
+  <div class="phone" aria-hidden="true">
+    <img src="img/desert-door-night.jpg" alt="" loading="lazy">
+    <i class="bar"><b></b></i>
+    <span class="hook"><b>Այս դուռը անապատում է</b><em>Իսկ դու կմտնեի՞ր</em></span>
+    <span class="sub">Բոլորը կանգնում են շեմին,<br>ոչ ոք ներս չի մտնում</span>
+  </div>
+  <div>
+    <h2>Reels՝ հայերեն hook-ով և ենթագրերով</h2>
+    <dl id="beats">
+      <div><dt>0–3 վրկ</dt><dd><b>Hook</b> երկու տողով, երկրորդը հարց է դիտողին</dd></div>
+      <div><dt>Ամբողջ ընթացքում</dt><dd><b>Հայերեն ենթագրեր</b>, որ հասկանալի լինի նաև առանց ձայնի</dd></div>
+      <div><dt>Հուզական կադրերում</dt><dd><b>Դանդաղ զում</b> դեպի դեմքը</dd></div>
+      <div><dt>Վերևում</dt><dd><b>Կարմիր գիծ</b>, որ ցույց է տալիս՝ ինչքան մնաց</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="process" class="process band">
+  <h2>Գաղափարից մինչև պատրաստի ֆայլ</h2>
+  <ol>
+    <li><img src="img/sea-door-dawn.jpg" alt="" loading="lazy"><h3>Գրում ես միտքը</h3><p>Մեկ նախադասությունն էլ բավական է։ Եթե ունես լոգո, ապրանքի նկար կամ օրինակ, ուղարկի՛ր դրանք։</p></li>
+    <li><img src="img/sea-door-dusk.jpg" alt="" loading="lazy"><h3>Ընտրում ես ուղղությունը</h3><p>Ցույց ենք տալիս տարբերակներ, դու ասում ես՝ որն է քոնը և ինչ փոխել։</p></li>
+    <li><img src="img/sea-door-night.jpg" alt="" loading="lazy"><h3>Ստանում ես ֆայլերը</h3><p>Վերջնական պատկերը կամ վիդեոն՝ փոստի, սթորիի, Reels-ի կամ տպագրության չափերով։</p></li>
+  </ol>
+</section>
+
+<section id="brief" class="brief band">
+  <div>
+    <h2>Պատմի՛ր, ինչ ես ուզում տեսնել</h2>
+    <p>Լրացրո՛ւ դաշտերը, պատճենի՛ր պատրաստի հաղորդագրությունը և ուղարկի՛ր մեզ Instagram-ով։</p>
+    <form id="ask">
+      <label for="who">Անունդ կամ բրենդդ<input id="who" autocomplete="organization" placeholder="Օրինակ՝ Նուռ սրճարան"></label>
+      <label for="what">Ի՞նչ է պետք<select id="what"><option>AI վիզուալ</option><option>Ապրանքի նկար</option><option>AI վիդեո</option><option>Reels մոնտաժ</option><option>Դեռ չգիտեմ</option></select></label>
+      <label for="idea">Գաղափարը<textarea id="idea" rows="4" placeholder="Ի՞նչ պիտի երևա, որտե՞ղ, ի՞նչ տրամադրությամբ"></textarea></label>
+      <label for="when">Ե՞րբ է պետք<input id="when" placeholder="Օրինակ՝ մեկ շաբաթից"></label>
+    </form>
+  </div>
+  <div class="msg">
+    <h3>Քո հաղորդագրությունը</h3>
+    <pre id="out"></pre>
+    <div class="row">
+      <button class="btn dark" id="copy" type="button">Պատճենել</button>
+      <a class="btn line" data-ig="dm" target="_blank" rel="noopener">Բացել Instagram-ը</a>
+    </div>
+    <p id="note" role="status"></p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <a class="big" data-ig="page" target="_blank" rel="noopener">@aiqezcreative</a>
+  <p>© <span id="yr">2026</span> Aiqez Creative։ Կայքի բոլոր տեսարանները գծված են կոդով։</p>
+</footer>
+
+<dialog id="box" aria-label="Մեծացված պատկեր"><img alt=""><p></p><div class="row"><button class="btn line" id="prev" type="button">Նախորդը</button><button class="btn line" id="next" type="button">Հաջորդը</button><button class="btn dark" id="close" type="button">Փակել</button></div></dialog>
+<script src="app.js"></script>
+</body>
+</html>

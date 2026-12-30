@@ -1,0 +1,22 @@
+// node render.cjs [scale] [filter] — renders every still in shots() to ../img (needs Playwright + Pillow)
+const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('child_process'),path=require('path');
+const S=+(process.argv[2]||2),F=new RegExp(process.argv[3]||'.'),out=process.argv[4]||path.join(__dirname,'../img');
+const P=['ararat','desert','sea'],Ob=['nur','mirror','door'],L=['dawn','dusk','night'],shots=[];
+for(let p=0;p<3;p++)for(let o=0;o<3;o++)for(let l=0;l<3;l++)shots.push({n:`${P[p]}-${Ob[o]}-${L[l]}`,w:880,h:1100,place:p,obj:o,light:l,cam:[-1.5,1.75,-17],look:[.3,5.0,0],fov:1.85,tint:[1,1,1]});
+const st=(n,o,w,h,tint,x={})=>shots.push({n,w,h,place:3,obj:o,light:0,cam:[0,4.2,-19],look:[0,3.1,0],fov:3.3,tint,...x});
+st('studio-bottle',3,880,1100,[.95,.60,.50]);
+st('studio-knot',4,880,1100,[.86,.05,.035]);
+st('studio-nur',0,880,1100,[.93,.78,.62]);
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const g=await b.newPage();g.on('console',m=>/ERROR/.test(m.text())&&console.log(m.text()));
+const src=fs.readFileSync(path.join(__dirname,'scene.frag'),'utf8');
+await g.evaluate(()=>{const c=window.c=document.createElement('canvas'),gl=window.gl=c.getContext('webgl2',{preserveDrawingBuffer:true});gl.enable(gl.SCISSOR_TEST);
+window.build=src=>{const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+const p=window.p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,src));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p)}});
+for(const s of shots.filter(s=>F.test(s.n))){const t=Date.now(),W=Math.round(s.w*S),H=Math.round(s.h*S);
+await g.evaluate(x=>build(x),src.replace('precision highp float;',`precision highp float;\n#define PLACE ${s.place}\n#define OBJ ${s.obj}\n#define LIGHT ${s.light}`));const t1=Date.now();
+await g.evaluate(([s,W,H])=>{c.width=W;c.height=H;gl.viewport(0,0,W,H);const u=n=>gl.getUniformLocation(p,n);gl.uniform2f(u('R'),W,H);for(const k of['cam','look','tint'])gl.uniform3fv(u(k),s[k]);gl.uniform1f(u('fov'),s.fov)},[s,W,H]);
+for(let y=0;y<H;y+=64)await g.evaluate(([y,W])=>{gl.scissor(0,y,W,64);gl.drawArrays(gl.TRIANGLES,0,3);gl.readPixels(0,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))},[y,W]);
+const d=await g.evaluate(()=>c.toDataURL('image/png'));const f=`${out}/${s.n}`;fs.writeFileSync(f+'.png',Buffer.from(d.split(',')[1],'base64'));
+execFileSync('python3',['-c',`from PIL import Image;import os;i=Image.open("${f}.png").convert("RGB");i=i.resize((${Math.min(W,s.w)},${Math.min(H,s.h)}),Image.LANCZOS);i.save("${f}.jpg",quality=84,optimize=True,progressive=True);os.remove("${f}.png")`]);
+console.log(s.n,'compile',(t1-t)/1000,'draw',(Date.now()-t1)/1000)}await b.close()})();
