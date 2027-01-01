@@ -96,6 +96,14 @@
         <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
       </section>
 
+      <section aria-labelledby="my-works-title">
+        <h2 id="my-works-title">Իմ աշխատանքների էջը</h2>
+        <p class="hint">Հանրային էջ՝ ձեր երգերով և վիդեոներով։ Հաճախորդը դիտում է և միանգամից պատվիրում։</p>
+        <button id="works-open" class="secondary" type="button">Ավելացնել կամ հանել աշխատանք</button>
+        <button id="copy-works" class="secondary" type="button">Պատճենել էջի հղումը</button>
+        <a class="secondary" href="/works" target="_blank" rel="noopener">Տեսնել էջը</a>
+      </section>
+
       <section aria-labelledby="form-link-title">
         <h2 id="form-link-title">Հաճախորդների ձև</h2>
         <p class="hint">Հղումը դրեք Instagram-ի բիոյում։ Ուղարկված հայտերը կերևան այս էջի վերևում։</p>
@@ -145,6 +153,24 @@
         <button class="close" type="button" aria-label="Փակել">✕</button>
       </div>
       <div id="clients-list"></div>
+    </dialog>
+
+    <dialog id="works-dialog" class="sheet" aria-labelledby="works-title">
+      <div class="dialog-head">
+        <h2 id="works-title">Իմ աշխատանքները</h2>
+        <button class="close" type="button" aria-label="Փակել">✕</button>
+      </div>
+      <form id="work-form" novalidate>
+        <label>Անունը<input name="title" maxlength="200" placeholder="Օրինակ՝ Երգ Անիի ծննդյան համար" autocomplete="off" /></label>
+        <label>Տեսակը<select name="order_type"></select></label>
+        <label>Նկար<input name="cover" type="file" accept="image/*" /></label>
+        <label>Երգ կամ կարճ վիդեո (մինչև 20 ՄԲ)<input name="media" type="file" accept="audio/*,video/*" /></label>
+        <label>Կամ հղում (Instagram, YouTube)<input name="link" type="url" placeholder="https://" autocomplete="off" /></label>
+        <p class="hint">Եթե աշխատանքում հաճախորդի նկարը, ձայնը կամ անունն է, նախ նրա թույլտվությունը հարցրեք։</p>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Ավելացնել էջում</button>
+      </form>
+      <div id="works-list"></div>
     </dialog>
 
     <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-text">

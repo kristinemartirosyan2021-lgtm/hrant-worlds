@@ -1,6 +1,9 @@
 import {
   supabase, isRecovery, fetchOrders, saveOrder, deleteOrder, fetchRequests, deleteRequest,
+  fetchWorks, addWork, deleteWork,
 } from './db.js';
+import { el } from './dom.js';
+import { shrinkImage } from './image.js';
 import { LANGS, messagesFor } from './messages.js';
 import { pushSupported, pushEnabled, enablePush, disablePush } from './push.js';
 import {
@@ -27,17 +30,6 @@ const initialState = () => ({
   query: '',
 });
 let state = initialState();
-
-/** Տարր ստեղծել։ Տեքստը միշտ textContent-ով, որ մուտքագրվածը երբեք HTML չդառնա։ */
-function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k.includes('-')) node.setAttribute(k, v);
-    else node[k] = v;
-  }
-  node.append(...children.filter((c) => c !== null));
-  return node;
-}
 
 // ---------- Ընդհանուր ----------
 
@@ -504,6 +496,82 @@ $('csv').addEventListener('click', () => {
 
 $('copy-link').addEventListener('click', () => copy(`${location.origin}/patver`, 'Հղումը պատճենված է'));
 
+// ---------- Իմ աշխատանքները (հանրային էջ) ----------
+
+const MAX_FILE = 20 * 1024 * 1024; // նույնը՝ supabase/works.sql-ում
+const workForm = $('work-form');
+workForm.elements.order_type.append(...TYPES.map((t) => new Option(t, t)));
+let works = [];
+
+function renderWorks() {
+  $('works-list').replaceChildren(...(works.length
+    ? works.map((w) => el('div', { className: 'message' },
+      el('strong', { textContent: w.title }),
+      el('p', { className: 'type', textContent: w.order_type }),
+      el('button', { type: 'button', className: 'danger', textContent: 'Հանել էջից', onclick: () => removeWork(w) })))
+    : [el('p', { className: 'empty', textContent: 'Դեռ աշխատանք չկա։ Ավելացրեք առաջինը։' })]));
+}
+
+async function removeWork(w) {
+  if (!(await confirmAsk(`Հանե՞լ «${w.title}» աշխատանքը էջից։ Ֆայլն էլ կջնջվի։`, 'Այո, հանել'))) return;
+  try {
+    await deleteWork(w);
+    works = works.filter((x) => x.id !== w.id);
+    renderWorks();
+    toast('Հանված է');
+  } catch (err) {
+    console.error(err);
+    toast(`Չստացվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
+  }
+}
+
+$('works-open').addEventListener('click', async () => {
+  setError(workForm, '');
+  $('works-dialog').showModal();
+  try {
+    works = await fetchWorks();
+    renderWorks();
+  } catch (err) {
+    console.error(err);
+    $('works-list').replaceChildren(el('p', { className: 'empty', textContent: `Չհաջողվեց բեռնել։ ${reason(err)}` }));
+  }
+});
+
+workForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  setError(workForm, '');
+  const f = workForm.elements;
+  const title = f.title.value.trim();
+  const link = f.link.value.trim();
+  const cover = f.cover.files[0];
+  const media = f.media.files[0];
+  if (!title) return setError(workForm, 'Գրեք աշխատանքի անունը։');
+  if (!cover && !media && !link) return setError(workForm, 'Ավելացրեք նկար, երգ, վիդեո կամ հղում։');
+  if (link && !/^https:\/\/\S+\.\S+$/.test(link)) return setError(workForm, 'Հղումը պիտի սկսվի https://-ով։');
+  if (media && !/^(audio|video)\//.test(media.type)) return setError(workForm, 'Ընտրեք երգ կամ վիդեո ֆայլ։');
+  if (media && media.size > MAX_FILE) {
+    return setError(workForm, 'Ֆայլը 20 ՄԲ-ից մեծ է։ Դրեք Instagram-ի կամ YouTube-ի հղումը։');
+  }
+  const button = workForm.querySelector('[type=submit]');
+  return busy(workForm, async () => {
+    button.textContent = 'Վերբեռնվում է…';
+    try {
+      const small = cover && (await shrinkImage(cover));
+      works = [await addWork({ title, order_type: f.order_type.value, link, cover: small, media }), ...works];
+      workForm.reset();
+      renderWorks();
+      toast('Ավելացված է էջում');
+    } catch (err) {
+      console.error(err);
+      setError(workForm, `Չավելացվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
+    } finally {
+      button.textContent = 'Ավելացնել էջում';
+    }
+  });
+});
+
+$('copy-works').addEventListener('click', () => copy(`${location.origin}/works`, 'Հղումը պատճենված է'));
+
 async function renderPush() {
   $('push').hidden = !pushSupported;
   if (pushSupported) $('push').textContent = (await pushEnabled()) ? 'Անջատել ծանուցումները' : '🔔 Միացնել ծանուցումները';
@@ -583,8 +651,9 @@ function enterApp() {
 
 function leaveApp() {
   state = initialState();
+  works = [];
   $('search').value = '';
-  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list']) $(id).replaceChildren();
+  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list', 'works-list']) $(id).replaceChildren();
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   show('login');
 }

@@ -1,8 +1,10 @@
 // Հաճախորդի ձևը։ Բազային չի դիմում, ուղարկում է միայն /api/request ֆունկցիային։
 import { TYPES, TYPE_NAMES, todayISO } from './calc.js';
+import { initLang, pageParams } from './lang.js';
 
 const TEXTS = {
   hy: {
+    works: 'Տեսնել աշխատանքներս', like: 'Ուզում եմ այսպիսին՝',
     page: 'AIQEZ — պատվիրել', title: 'Պատվիրել', intro: 'Լրացրեք ձևը, և ես շուտով կկապվեմ ձեզ հետ։',
     name: 'Ձեր անունը', contact: 'Instagram կամ հեռախոս', type: 'Ի՞նչ եք ուզում պատվիրել',
     due: 'Ո՞ր օրվա համար (եթե գիտեք)', details: 'Պատմեք ձեր գաղափարի մասին՝ ում համար է, ինչ առիթով',
@@ -13,6 +15,7 @@ const TEXTS = {
     errSend: 'Չուղարկվեց։ Ստուգեք ինտերնետը և նորից փորձեք։',
   },
   ru: {
+    works: 'Посмотреть мои работы', like: 'Хочу такое же:',
     page: 'AIQEZ — заказать', title: 'Оформить заказ', intro: 'Заполните форму, и я скоро свяжусь с вами.',
     name: 'Ваше имя', contact: 'Instagram или телефон', type: 'Что хотите заказать?',
     due: 'К какой дате (если знаете)', details: 'Расскажите о вашей идее: для кого, по какому поводу',
@@ -23,6 +26,7 @@ const TEXTS = {
     errSend: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.',
   },
   en: {
+    works: 'See my works', like: 'I want one like this:',
     page: 'AIQEZ — order', title: 'Place an order', intro: 'Fill in the form and I will contact you soon.',
     name: 'Your name', contact: 'Instagram or phone', type: 'What would you like to order?',
     due: 'Needed by (if you know)', details: 'Tell me about your idea: who it is for and the occasion',
@@ -51,23 +55,17 @@ function setError(key) {
   errorBox.hidden = !key;
 }
 
-function setLang(next) {
+initLang(TEXTS, (next) => {
   lang = next;
-  const t = TEXTS[lang];
-  document.documentElement.lang = lang;
-  document.title = t.page;
-  for (const node of document.querySelectorAll('[data-t]')) node.textContent = t[node.dataset.t];
   [...field('order_type').options].forEach((o, i) => (o.textContent = TYPE_NAMES[lang][i]));
-  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
+  document.getElementById('see-works').href = `/works?lang=${lang}`;
   setError(errorKey);
-}
-
-document.getElementById('langs').addEventListener('click', (e) => {
-  if (e.target.dataset.lang) setLang(e.target.dataset.lang);
 });
 
-const browserLang = navigator.language.slice(0, 2);
-setLang(TEXTS[browserLang] ? browserLang : 'hy');
+// Եկել են աշխատանքների էջից՝ «Ուզում եմ այսպիսին»
+const wanted = TYPES[parseInt(pageParams.get('type'), 10)];
+if (wanted) field('order_type').value = wanted;
+if (pageParams.get('like')) field('details').value = `${TEXTS[lang].like} ${pageParams.get('like').slice(0, 200)}\n`;
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
