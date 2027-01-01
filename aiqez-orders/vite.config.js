@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
     }
   }
   return {
+    build: { rollupOptions: { input: ['index.html', 'patver/index.html'] } },
     css: { postcss: {} }, // որ պահոցի արմատի postcss.config.mjs-ը չկիրառվի
   };
 });

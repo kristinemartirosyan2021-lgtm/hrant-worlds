@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   totals, debt, isOverdue, FILTERS, inMonth, matches, sortOrders, todayISO, formatMoney, parseMoney,
-  cleanInstagram, toCSV,
+  cleanInstagram, toCSV, orderFromRequest,
 } from '../src/calc.js';
 
 const order = (o) => ({
@@ -74,4 +74,14 @@ test('CSV՝ BOM, բաժանիչ, չակերտներ, բանաձևեր', () => {
   assert.ok(hy.startsWith('\ufeff"Հաճախորդ";"Instagram"'));
   assert.ok(hy.includes('"Անի ""A""; B";"";"AI երգ";10,5;"֏";0;10,5;"Նոր";10.01.2027;;"\'=1+1\nտող 2"'));
   assert.ok(toCSV([o], false).includes(',10.5,"֏",0,10.5,'));
+});
+
+test('հայտից պատվեր', () => {
+  const r = { name: 'Анна', contact: '+374 91 12-34-56', order_type: 'AI երգ', due_date: '2027-02-01', details: 'День рождения' };
+  const o = orderFromRequest(r, '2027-01-05');
+  assert.equal(o.instagram, '');
+  assert.equal(o.notes, 'Հեռախոս՝ +374 91 12-34-56\nДень рождения');
+  assert.equal(o.due_date, '2027-02-01');
+  assert.equal(orderFromRequest({ ...r, contact: '@anna.art' }, '2027-03-01').instagram, 'anna.art');
+  assert.equal(orderFromRequest(r, '2027-03-01').due_date, '', 'անցած օրը չի լրացվում');
 });

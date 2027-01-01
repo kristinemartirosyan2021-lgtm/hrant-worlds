@@ -125,3 +125,20 @@ export function toCSV(orders, decimalComma) {
   ]);
   return '\ufeff' + [head, ...rows].map((r) => r.join(sep)).join('\r\n') + '\r\n';
 }
+
+/** Հաճախորդի հայտից՝ պատվերի ձևի սկզբնական արժեքները։ Գինը լրացնում է տերը։ */
+export function orderFromRequest(r, today) {
+  const isPhone = /^[+\d][\d\s()+-]{5,}$/.test(r.contact);
+  return {
+    client: r.name,
+    instagram: isPhone ? '' : cleanInstagram(r.contact),
+    order_type: r.order_type,
+    price: '',
+    currency: 'AMD',
+    paid: '',
+    status: 'new',
+    order_date: today,
+    due_date: r.due_date && r.due_date >= today ? r.due_date : '',
+    notes: [isPhone ? `Հեռախոս՝ ${r.contact}` : '', r.details].filter(Boolean).join('\n'),
+  };
+}

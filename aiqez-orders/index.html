@@ -58,6 +58,11 @@
         <button id="retry" type="button">Կրկնել</button>
       </div>
 
+      <section id="requests" aria-labelledby="requests-title" hidden>
+        <h2 id="requests-title"></h2>
+        <div id="requests-list"></div>
+      </section>
+
       <section aria-labelledby="sum-title">
         <h2 id="sum-title"></h2>
         <div id="summary" class="summary"></div>
@@ -87,6 +92,13 @@
         <div id="filters" class="filters" role="group" aria-label="Զտել"></div>
         <div id="list"></div>
         <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
+      </section>
+
+      <section aria-labelledby="form-link-title">
+        <h2 id="form-link-title">Հաճախորդների ձև</h2>
+        <p class="hint">Հղումը դրեք Instagram-ի բիոյում։ Ուղարկված հայտերը կերևան այս էջի վերևում։</p>
+        <button id="copy-link" class="secondary" type="button">Պատճենել ձևի հղումը</button>
+        <button id="push" class="secondary" type="button" hidden></button>
       </section>
 
       <div class="add-bar"><button id="add" class="primary" type="button">+ Նոր պատվեր</button></div>

@@ -35,3 +35,28 @@ export async function deleteOrder(id) {
   const { error } = await supabase.from('orders').delete().eq('id', id);
   if (error) throw error;
 }
+
+// ---------- Հաճախորդների հայտեր և ծանուցումներ ----------
+
+export async function fetchRequests() {
+  const { data, error } = await supabase.from('requests').select('*').order('created_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteRequest(id) {
+  const { error } = await supabase.from('requests').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function saveSubscription({ endpoint, keys }) {
+  const { error } = await supabase
+    .from('push_subscriptions')
+    .upsert({ endpoint, p256dh: keys.p256dh, auth: keys.auth }, { onConflict: 'endpoint' });
+  if (error) throw error;
+}
+
+export async function deleteSubscription(endpoint) {
+  const { error } = await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint);
+  if (error) throw error;
+}

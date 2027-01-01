@@ -1,7 +1,10 @@
-import { supabase, isRecovery, fetchOrders, saveOrder, deleteOrder } from './db.js';
+import {
+  supabase, isRecovery, fetchOrders, saveOrder, deleteOrder, fetchRequests, deleteRequest,
+} from './db.js';
+import { pushSupported, pushEnabled, enablePush, disablePush } from './push.js';
 import {
   CURRENCIES, STATUSES, TYPES, FILTERS, totals, debt, isOverdue, inMonth, matches, sortOrders,
-  todayISO, daysBetween, formatDate, formatMoney, parseMoney, cleanInstagram, toCSV,
+  todayISO, daysBetween, formatDate, formatMoney, parseMoney, cleanInstagram, toCSV, orderFromRequest,
 } from './calc.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +16,7 @@ const MONTHS_SHORT = ['Հնվ', 'Փտվ', 'Մրտ', 'Ապր', 'Մյս', 'Հնս'
 
 const initialState = () => ({
   orders: null, // null՝ դեռ չի բեռնվել
+  requests: [],
   month: null, // 'YYYY-MM' կամ null
   year: new Date().getFullYear(),
   currency: 'AMD',
@@ -170,6 +174,42 @@ function card(o, today) {
       : null);
 }
 
+function requestCard(r) {
+  const lang = { hy: 'հայերեն', ru: 'ռուսերեն', en: 'անգլերեն' }[r.lang];
+  const line = (label, value) =>
+    el('p', { className: 'line' }, el('span', { textContent: label }), el('b', { textContent: value }));
+  return el('article', { className: 'request' },
+    el('strong', { textContent: r.name }),
+    el('p', { className: 'type', textContent: `${r.order_type} · ${lang}` }),
+    line('Կապ', r.contact),
+    r.due_date ? line('Ուզում է մինչև', formatDate(r.due_date)) : null,
+    r.details ? el('p', { className: 'details', textContent: r.details }) : null,
+    el('div', { className: 'actions' },
+      el('button', { type: 'button', className: 'danger', textContent: 'Ջնջել', onclick: () => removeRequest(r) }),
+      el('button', { type: 'button', className: 'primary', textContent: 'Ընդունել', onclick: () => openForm(null, r) })));
+}
+
+async function removeRequest(r) {
+  if (!(await confirmAsk(`Ջնջե՞լ «${r.name}» հայտը։ Այն հնարավոր չի լինի վերականգնել։`, 'Այո, ջնջել'))) return;
+  try {
+    await deleteRequest(r.id);
+    state.requests = state.requests.filter((x) => x.id !== r.id);
+    render();
+    toast('Ջնջված է');
+  } catch (err) {
+    console.error(err);
+    toast('Չջնջվեց։ Ստուգեք ինտերնետը և նորից փորձեք։');
+  }
+}
+
+function renderRequests() {
+  // Ընդունված հայտը պատվերի հետ նույն id-ն ունի, ուստի երկու անգամ չի երևա
+  const pending = state.requests.filter((r) => !state.orders.some((o) => o.id === r.id));
+  $('requests').hidden = !pending.length;
+  $('requests-title').textContent = `Նոր հայտեր՝ ${pending.length}`;
+  $('requests-list').replaceChildren(...pending.map(requestCard));
+}
+
 function renderList(monthOrders) {
   const today = todayISO();
   const found = monthOrders.filter((o) => matches(o, state.query));
@@ -196,6 +236,7 @@ function renderList(monthOrders) {
 function render() {
   if (!state.orders) return;
   const monthOrders = state.orders.filter((o) => inMonth(o, state.month));
+  renderRequests();
   renderSummary(monthOrders);
   renderChart();
   renderList(monthOrders);
@@ -205,9 +246,14 @@ function render() {
 async function load() {
   const current = state;
   try {
-    const orders = await fetchOrders();
+    const [orders, requests] = await Promise.all([
+      fetchOrders(),
+      // Հայտերի սխալը պատվերներին չպետք է խանգարի
+      fetchRequests().catch((err) => { console.error(err); return current.requests; }),
+    ]);
     if (state !== current) return; // այդ ընթացքում դուրս են եկել
     state.orders = orders;
+    state.requests = requests;
     $('load-error').hidden = true;
     render();
   } catch (err) {
@@ -232,15 +278,16 @@ field('currency').append(...Object.entries(CURRENCIES).map(([v, t]) => new Optio
 field('status').append(...Object.entries(STATUSES).map(([v, t]) => new Option(t, v)));
 field('order_type').append(...TYPES.map((t) => new Option(t, t)));
 
-function openForm(order) {
+/** order՝ փոխել եղածը, request՝ հայտը դարձնել պատվեր, ոչ մեկը՝ նոր պատվեր */
+function openForm(order, request) {
   isNew = !order;
-  editingId = order?.id ?? crypto.randomUUID();
-  const values = order ?? {
+  editingId = order?.id ?? request?.id ?? crypto.randomUUID();
+  const values = order ?? (request ? orderFromRequest(request, todayISO()) : {
     client: '', instagram: '', order_type: TYPES[0], price: '', currency: 'AMD', paid: '',
     status: 'new', order_date: todayISO(), due_date: '', notes: '',
-  };
+  });
   for (const f of FIELDS) field(f).value = values[f] ?? '';
-  $('form-title').textContent = isNew ? 'Նոր պատվեր' : 'Փոխել պատվերը';
+  $('form-title').textContent = request ? 'Ընդունել հայտը' : isNew ? 'Նոր պատվեր' : 'Փոխել պատվերը';
   $('delete').hidden = isNew;
   setError(form, '');
   snapshot = formText();
@@ -282,6 +329,10 @@ form.addEventListener('submit', (e) => {
   busy(form, async () => {
     try {
       const saved = await saveOrder(order);
+      if (state.requests.some((r) => r.id === saved.id)) {
+        // Պատվերն արդեն պահված է։ Եթե հայտը չջնջվի, պարզապես թաքնված կմնա
+        await deleteRequest(saved.id).catch(console.error);
+      }
       state.orders = [...(state.orders ?? []).filter((o) => o.id !== saved.id), saved];
       $('order-dialog').close();
       render();
@@ -335,6 +386,40 @@ $('csv').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 
+$('copy-link').addEventListener('click', async () => {
+  const link = `${location.origin}/patver`;
+  try {
+    await navigator.clipboard.writeText(link);
+    toast('Հղումը պատճենված է');
+  } catch {
+    toast(link);
+  }
+});
+
+async function renderPush() {
+  $('push').hidden = !pushSupported;
+  if (pushSupported) $('push').textContent = (await pushEnabled()) ? 'Անջատել ծանուցումները' : '🔔 Միացնել ծանուցումները';
+}
+
+$('push').addEventListener('click', async () => {
+  $('push').disabled = true;
+  try {
+    if (await pushEnabled()) {
+      await disablePush();
+      toast('Ծանուցումներն անջատված են');
+    } else if (await enablePush()) {
+      toast('Ծանուցումները միացված են');
+    } else {
+      toast('Հեռախոսը չթույլատրեց։ Թույլատրեք ծանուցումները հեռախոսի կարգավորումներում։');
+    }
+  } catch (err) {
+    console.error(err);
+    toast('Չստացվեց։ Ստուգեք ինտերնետը և նորից փորձեք։');
+  }
+  $('push').disabled = false;
+  renderPush();
+});
+
 // ---------- Մուտք ----------
 
 const loginForm = $('login-form');
@@ -377,18 +462,21 @@ $('password-form').addEventListener('submit', (e) => {
 });
 
 $('logout').addEventListener('click', async () => {
-  if (await confirmAsk('Դուրս գա՞լ հավելվածից։', 'Այո, դուրս գալ')) supabase.auth.signOut({ scope: 'local' });
+  if (!(await confirmAsk('Դուրս գա՞լ հավելվածից։', 'Այո, դուրս գալ'))) return;
+  await disablePush().catch(console.error); // դուրս գալուց հետո այս հեռախոսին անուններ չգան
+  supabase.auth.signOut({ scope: 'local' });
 });
 
 function enterApp() {
   show('app');
+  renderPush();
   load();
 }
 
 function leaveApp() {
   state = initialState();
   $('search').value = '';
-  for (const id of ['summary', 'chart', 'list', 'filters']) $(id).replaceChildren();
+  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list']) $(id).replaceChildren();
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   show('login');
 }

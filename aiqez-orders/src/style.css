@@ -54,6 +54,20 @@ section { margin-bottom: 32px; }
 .danger-solid { background: var(--red); color: #fff; }
 .small-btn { min-height: 48px; padding: 0 12px; border: 1px solid #999; border-radius: 10px; background: #fff; }
 
+section > .secondary { margin-top: 12px; }
+
+/* Հաճախորդների հայտեր */
+#requests-title { margin-bottom: 10px; }
+.request { margin-bottom: 12px; padding: 14px; border: 2px solid #000; border-radius: 12px; }
+.request .details { margin-top: 8px; white-space: pre-wrap; }
+.request .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+/* ոսկեգույնը՝ միայն էջի գլխավոր կոճակին */
+.request .primary { background: #000; color: #fff; font-size: 1rem; }
+.langs { margin-bottom: 20px; }
+.segments.langs button { flex: 1; width: auto; font-size: 0.95rem; }
+#done p { margin-bottom: 20px; }
+.trap { position: absolute; left: -9999px; }
+
 /* Գումարներ */
 .summary { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tile { padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
