@@ -1,0 +1,422 @@
+import { supabase, isRecovery, fetchOrders, saveOrder, deleteOrder } from './db.js';
+import {
+  CURRENCIES, STATUSES, TYPES, FILTERS, totals, debt, isOverdue, inMonth, matches, sortOrders,
+  todayISO, daysBetween, formatDate, formatMoney, parseMoney, cleanInstagram, toCSV,
+} from './calc.js';
+
+const $ = (id) => document.getElementById(id);
+const MONTHS = [
+  'Հունվար', 'Փետրվար', 'Մարտ', 'Ապրիլ', 'Մայիս', 'Հունիս',
+  'Հուլիս', 'Օգոստոս', 'Սեպտեմբեր', 'Հոկտեմբեր', 'Նոյեմբեր', 'Դեկտեմբեր',
+];
+const MONTHS_SHORT = ['Հնվ', 'Փտվ', 'Մրտ', 'Ապր', 'Մյս', 'Հնս', 'Հլս', 'Օգս', 'Սեպ', 'Հոկ', 'Նոյ', 'Դեկ'];
+
+const initialState = () => ({
+  orders: null, // null՝ դեռ չի բեռնվել
+  month: null, // 'YYYY-MM' կամ null
+  year: new Date().getFullYear(),
+  currency: 'AMD',
+  filter: 'all',
+  query: '',
+});
+let state = initialState();
+
+/** Տարր ստեղծել։ Տեքստը միշտ textContent-ով, որ մուտքագրվածը երբեք HTML չդառնա։ */
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.includes('-')) node.setAttribute(k, v);
+    else node[k] = v;
+  }
+  node.append(...children.filter((c) => c !== null));
+  return node;
+}
+
+// ---------- Ընդհանուր ----------
+
+function show(view) {
+  for (const v of ['setup', 'login', 'password', 'app']) $(`view-${v}`).hidden = v !== view;
+  $('logout').hidden = view !== 'app';
+}
+
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('on'), 3500);
+}
+
+function setError(form, text) {
+  const p = form.querySelector('.error');
+  p.textContent = text;
+  p.hidden = !text;
+  if (text) p.scrollIntoView({ block: 'nearest' });
+}
+
+function confirmAsk(text, yes) {
+  const d = $('confirm-dialog');
+  $('confirm-text').textContent = text;
+  $('confirm-yes').textContent = yes;
+  d.returnValue = 'no';
+  d.showModal();
+  return new Promise((resolve) => {
+    d.addEventListener('close', () => resolve(d.returnValue === 'yes'), { once: true });
+  });
+}
+
+/** Քանի դեռ գործողությունն ընթանում է, ձևի կոճակներն անջատված են։ */
+async function busy(form, fn) {
+  const buttons = [...form.querySelectorAll('button')];
+  buttons.forEach((b) => (b.disabled = true));
+  try {
+    await fn();
+  } finally {
+    buttons.forEach((b) => (b.disabled = false));
+  }
+}
+
+// ---------- Գլխավոր էջ ----------
+
+const monthName = (m) => `${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
+
+function renderSummary(orders) {
+  const sums = totals(orders);
+  const used = Object.keys(CURRENCIES).filter((c) => orders.some((o) => o.currency === c));
+  const shown = used.length ? used : ['AMD'];
+  const active = orders.filter((o) => o.status !== 'cancelled').length;
+  const cancelled = orders.length - active;
+  const tile = (label, field) =>
+    el('div', { className: 'tile' }, el('h3', { textContent: label }),
+      ...shown.map((c) => el('p', { className: 'sum', textContent: formatMoney(sums[c][field], c) })));
+
+  $('sum-title').textContent = state.month ? monthName(state.month) : 'Ընդհանուր';
+  $('clear-month').hidden = !state.month;
+  $('summary').replaceChildren(
+    tile('Ստացել եմ', 'received'),
+    tile('Պիտի ստանամ', 'due'),
+    el('p', { className: 'count' },
+      'Պատվերներ՝ ', el('b', { textContent: active }),
+      cancelled ? ` (և ${cancelled} չեղարկված)` : ''),
+  );
+}
+
+function renderChart() {
+  $('year').textContent = state.year;
+  $('currency').replaceChildren(
+    ...Object.entries(CURRENCIES).map(([c, sign]) =>
+      el('button', {
+        type: 'button', textContent: sign, 'aria-pressed': state.currency === c,
+        onclick: () => { state.currency = c; render(); },
+      })),
+  );
+
+  const months = MONTHS.map((_, i) => {
+    const key = `${state.year}-${String(i + 1).padStart(2, '0')}`;
+    const orders = state.orders.filter((o) => inMonth(o, key));
+    return { key, count: orders.length, ...totals(orders)[state.currency] };
+  });
+  const max = Math.max(...months.map((m) => m.received + m.due), 0);
+
+  $('chart').replaceChildren(
+    ...months.map((m, i) => {
+      const bar = el('span', { className: 'bar' });
+      for (const part of ['due', 'received']) {
+        if (!m[part]) continue;
+        const seg = el('span', { className: part });
+        seg.style.height = `${(m[part] / max) * 100}%`;
+        bar.append(seg);
+      }
+      const money = (n) => formatMoney(n, state.currency);
+      return el('button', {
+        type: 'button', className: 'month', 'aria-pressed': state.month === m.key,
+        'aria-label': `${monthName(m.key)}, պատվերներ՝ ${m.count}, ստացել եմ ${money(m.received)}, պիտի ստանամ ${money(m.due)}`,
+        onclick: () => {
+          state.month = state.month === m.key ? null : m.key;
+          render();
+          if (state.month) $('list-title').scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      bar,
+      el('span', { className: 'month-name', textContent: MONTHS_SHORT[i] }),
+      el('span', { className: 'month-count', textContent: m.count || '·' }));
+    }),
+  );
+}
+
+function card(o, today) {
+  const late = isOverdue(o, today);
+  const left = debt(o);
+  const money = (n) => formatMoney(n, o.currency);
+  const line = (label, value, cls = '') =>
+    el('span', { className: `line ${cls}` }, el('span', { textContent: label }), el('b', { textContent: value }));
+
+  return el('article', { className: `card${late ? ' late' : ''}` },
+    el('button', { type: 'button', className: 'card-main', onclick: () => openForm(o) },
+      el('span', { className: 'card-head' },
+        el('strong', { textContent: o.client }),
+        el('span', { className: `badge ${o.status}`, textContent: STATUSES[o.status] })),
+      el('span', { className: 'type', textContent: o.order_type }),
+      line('Գին', money(o.price)),
+      line('Վճարել է', money(o.paid)),
+      left ? line('Մնացել է', money(left)) : null,
+      o.due_date ? line('Հանձնելու օր', formatDate(o.due_date), late ? 'red' : '') : null,
+      late ? el('span', { className: 'late-note', textContent: `⚠ Ուշացել է ${daysBetween(o.due_date, today)} օր` }) : null),
+    o.instagram
+      ? el('a', {
+        className: 'ig', target: '_blank', rel: 'noopener noreferrer',
+        href: `https://www.instagram.com/${encodeURIComponent(o.instagram)}/`, textContent: `Instagram՝ @${o.instagram}`,
+      })
+      : null);
+}
+
+function renderList(monthOrders) {
+  const today = todayISO();
+  const found = monthOrders.filter((o) => matches(o, state.query));
+  $('filters').replaceChildren(
+    ...Object.entries(FILTERS).map(([key, f]) =>
+      el('button', {
+        type: 'button', 'aria-pressed': state.filter === key,
+        textContent: `${f.label} ${found.filter((o) => f.test(o, today)).length}`,
+        onclick: () => { state.filter = key; render(); },
+      })),
+  );
+  const visible = sortOrders(found.filter((o) => FILTERS[state.filter].test(o, today)));
+  $('list-title').textContent = state.month ? `Պատվերներ · ${monthName(state.month)}` : 'Պատվերներ';
+  $('list').replaceChildren(
+    ...(visible.length
+      ? visible.map((o) => card(o, today))
+      : [el('p', {
+        className: 'empty',
+        textContent: state.orders.length ? 'Այստեղ պատվեր չկա։' : 'Դեռ պատվեր չկա։ Սեղմեք «+ Նոր պատվեր»։',
+      })]),
+  );
+}
+
+function render() {
+  if (!state.orders) return;
+  const monthOrders = state.orders.filter((o) => inMonth(o, state.month));
+  renderSummary(monthOrders);
+  renderChart();
+  renderList(monthOrders);
+  $('csv').disabled = !state.orders.length;
+}
+
+async function load() {
+  const current = state;
+  try {
+    const orders = await fetchOrders();
+    if (state !== current) return; // այդ ընթացքում դուրս են եկել
+    state.orders = orders;
+    $('load-error').hidden = true;
+    render();
+  } catch (err) {
+    console.error(err);
+    if (state === current) $('load-error').hidden = false;
+  }
+}
+
+// ---------- Պատվերի ձև ----------
+
+const form = $('order-form');
+const field = (name) => form.elements.namedItem(name);
+const FIELDS = [
+  'client', 'instagram', 'order_type', 'price', 'currency', 'paid', 'status', 'order_date', 'due_date', 'notes',
+];
+let editingId;
+let isNew;
+let snapshot;
+const formText = () => JSON.stringify(FIELDS.map((f) => field(f).value));
+
+field('currency').append(...Object.entries(CURRENCIES).map(([v, t]) => new Option(t, v)));
+field('status').append(...Object.entries(STATUSES).map(([v, t]) => new Option(t, v)));
+field('order_type').append(...TYPES.map((t) => new Option(t, t)));
+
+function openForm(order) {
+  isNew = !order;
+  editingId = order?.id ?? crypto.randomUUID();
+  const values = order ?? {
+    client: '', instagram: '', order_type: TYPES[0], price: '', currency: 'AMD', paid: '',
+    status: 'new', order_date: todayISO(), due_date: '', notes: '',
+  };
+  for (const f of FIELDS) field(f).value = values[f] ?? '';
+  $('form-title').textContent = isNew ? 'Նոր պատվեր' : 'Փոխել պատվերը';
+  $('delete').hidden = isNew;
+  setError(form, '');
+  snapshot = formText();
+  $('order-dialog').showModal();
+  form.scrollTop = 0;
+}
+
+async function closeForm() {
+  if (form.querySelector('button[type=submit]').disabled) return; // պահպանվում է
+  if (formText() !== snapshot && !(await confirmAsk('Փակե՞լ առանց պահպանելու։', 'Այո, փակել'))) return;
+  $('order-dialog').close();
+}
+
+function readForm() {
+  const v = Object.fromEntries(FIELDS.map((f) => [f, field(f).value.trim()]));
+  const price = parseMoney(v.price);
+  const paid = parseMoney(v.paid);
+  const fail = (name, text) => {
+    field(name).focus();
+    setError(form, text);
+    return null;
+  };
+  if (!v.client) return fail('client', 'Գրեք հաճախորդի անունը։');
+  if (v.price === '' || Number.isNaN(price)) return fail('price', 'Գինը գրեք թվով, օրինակ՝ 25000։');
+  if (Number.isNaN(paid)) return fail('paid', 'Վճարած գումարը գրեք թվով, օրինակ՝ 10000։');
+  if (paid > price) return fail('paid', 'Վճարածը գնից շատ է։ Ստուգեք գումարները։');
+  if (!v.order_date) return fail('order_date', 'Ընտրեք պատվերի օրը։');
+  if (v.due_date && v.due_date < v.order_date) {
+    return fail('due_date', 'Հանձնելու օրը չի կարող պատվերի օրից շուտ լինել։');
+  }
+  return { ...v, id: editingId, price, paid, instagram: cleanInstagram(v.instagram), due_date: v.due_date || null };
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  setError(form, '');
+  const order = readForm();
+  if (!order) return;
+  busy(form, async () => {
+    try {
+      const saved = await saveOrder(order);
+      state.orders = [...(state.orders ?? []).filter((o) => o.id !== saved.id), saved];
+      $('order-dialog').close();
+      render();
+      toast('Պահպանված է');
+    } catch (err) {
+      console.error(err);
+      setError(form, 'Չպահպանվեց։ Ստուգեք ինտերնետը և նորից սեղմեք «Պահպանել»։');
+    }
+  });
+});
+
+$('delete').addEventListener('click', async () => {
+  const name = state.orders.find((o) => o.id === editingId)?.client ?? '';
+  if (!(await confirmAsk(`Ջնջե՞լ «${name}» պատվերը։ Այն հնարավոր չի լինի վերականգնել։`, 'Այո, ջնջել'))) return;
+  busy(form, async () => {
+    try {
+      await deleteOrder(editingId);
+      state.orders = state.orders.filter((o) => o.id !== editingId);
+      $('order-dialog').close();
+      render();
+      toast('Ջնջված է');
+    } catch (err) {
+      console.error(err);
+      setError(form, 'Չջնջվեց։ Ստուգեք ինտերնետը և նորից փորձեք։');
+    }
+  });
+});
+
+$('close-form').addEventListener('click', closeForm);
+// Հեռախոսի «հետ» կոճակը
+$('order-dialog').addEventListener('cancel', (e) => {
+  e.preventDefault();
+  closeForm();
+});
+
+// ---------- Կոճակներ ----------
+
+$('add').addEventListener('click', () => openForm(null));
+$('retry').addEventListener('click', load);
+$('clear-month').addEventListener('click', () => { state.month = null; render(); });
+$('search').addEventListener('input', (e) => { state.query = e.target.value; render(); });
+for (const [id, step] of [['year-prev', -1], ['year-next', 1]]) {
+  $(id).addEventListener('click', () => { state.year += step; state.month = null; render(); });
+}
+
+$('csv').addEventListener('click', () => {
+  const decimalComma = (1.5).toLocaleString(navigator.language).includes(',');
+  const orders = [...state.orders].sort((a, b) => a.order_date.localeCompare(b.order_date));
+  const url = URL.createObjectURL(new Blob([toCSV(orders, decimalComma)], { type: 'text/csv;charset=utf-8' }));
+  el('a', { href: url, download: `AIQEZ-patverner-${todayISO()}.csv` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
+
+// ---------- Մուտք ----------
+
+const loginForm = $('login-form');
+
+loginForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  setError(loginForm, '');
+  const { email, password } = loginForm.elements;
+  busy(loginForm, async () => {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+    if (!error) return loginForm.reset();
+    setError(loginForm, error.code === 'invalid_credentials'
+      ? 'Էլ. փոստը կամ գաղտնաբառը սխալ է։'
+      : 'Չհաջողվեց մտնել։ Ստուգեք ինտերնետը և նորից փորձեք։');
+  });
+});
+
+$('forgot').addEventListener('click', () => {
+  setError(loginForm, '');
+  const email = loginForm.elements.email.value.trim();
+  if (!email) return setError(loginForm, 'Նախ գրեք ձեր էլ. փոստը։');
+  busy(loginForm, async () => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    if (error) setError(loginForm, 'Նամակը չուղարկվեց։ Մի փոքր ուշ նորից փորձեք։');
+    else toast('Բացեք ձեր էլ. փոստը և սեղմեք նամակի հղումը');
+  });
+});
+
+$('password-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  setError(f, '');
+  busy(f, async () => {
+    const { error } = await supabase.auth.updateUser({ password: f.elements.password.value });
+    if (error) return setError(f, 'Չպահպանվեց։ Փորձեք ուրիշ, ավելի երկար գաղտնաբառ։');
+    f.reset();
+    toast('Գաղտնաբառը փոխված է');
+    enterApp();
+  });
+});
+
+$('logout').addEventListener('click', async () => {
+  if (await confirmAsk('Դուրս գա՞լ հավելվածից։', 'Այո, դուրս գալ')) supabase.auth.signOut({ scope: 'local' });
+});
+
+function enterApp() {
+  show('app');
+  load();
+}
+
+function leaveApp() {
+  state = initialState();
+  $('search').value = '';
+  for (const id of ['summary', 'chart', 'list', 'filters']) $(id).replaceChildren();
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  show('login');
+}
+
+if (!supabase) {
+  show('setup');
+} else {
+  let signedIn = false;
+  let recovering = isRecovery;
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if (!session) {
+      signedIn = false;
+      leaveApp();
+    } else if (!signedIn) {
+      signedIn = true;
+      if (recovering) {
+        recovering = false;
+        show('password');
+        return;
+      }
+      // Supabase-ին այս ֆունկցիայի ներսից դիմել չի կարելի, ուստի հետաձգում ենք
+      setTimeout(enterApp);
+    }
+  });
+  // Հավելվածին վերադառնալիս թարմացնել (ուրիշ սարքով փոխված պատվերներ, նոր օր)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !$('view-app').hidden) load();
+  });
+}
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');

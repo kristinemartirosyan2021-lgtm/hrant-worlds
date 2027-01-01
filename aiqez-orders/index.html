@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="hy">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="noindex" />
+    <title>AIQEZ Պատվերներ 2027</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/favicon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="/icons/logo.png" alt="" width="52" height="52" />
+      <h1>AIQEZ <span>Պատվերներ 2027</span></h1>
+      <button id="logout" class="top-btn" type="button" hidden>Ելք</button>
+    </header>
+
+    <main id="view-setup" class="narrow" hidden>
+      <h2>Supabase-ը դեռ միացված չէ</h2>
+      <p>
+        Netlify-ի Environment variables բաժնում ավելացրեք <b>VITE_SUPABASE_URL</b> և
+        <b>VITE_SUPABASE_PUBLISHABLE_KEY</b>, հետո նորից հրապարակեք կայքը։
+      </p>
+    </main>
+
+    <main id="view-login" class="narrow" hidden>
+      <h2>Մուտք</h2>
+      <form id="login-form">
+        <label>Էլ. փոստ
+          <input name="email" type="email" autocomplete="username" required />
+        </label>
+        <label>Գաղտնաբառ
+          <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Մտնել</button>
+        <button id="forgot" class="plain" type="button">Մոռացել եմ գաղտնաբառը</button>
+      </form>
+    </main>
+
+    <main id="view-password" class="narrow" hidden>
+      <h2>Նոր գաղտնաբառ</h2>
+      <form id="password-form">
+        <label>Գաղտնաբառ (առնվազն 8 նիշ)
+          <input name="password" type="password" autocomplete="new-password" minlength="8" required />
+        </label>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Պահպանել</button>
+      </form>
+    </main>
+
+    <main id="view-app" hidden>
+      <div id="load-error" class="banner" role="alert" hidden>
+        <span>Չհաջողվեց բեռնել պատվերները։ Ստուգեք ինտերնետը։</span>
+        <button id="retry" type="button">Կրկնել</button>
+      </div>
+
+      <section aria-labelledby="sum-title">
+        <h2 id="sum-title"></h2>
+        <div id="summary" class="summary"></div>
+      </section>
+
+      <section aria-labelledby="chart-title">
+        <div class="section-head">
+          <h2 id="chart-title">Ամիսներով</h2>
+          <div class="year">
+            <button id="year-prev" type="button" aria-label="Նախորդ տարի">‹</button>
+            <b id="year"></b>
+            <button id="year-next" type="button" aria-label="Հաջորդ տարի">›</button>
+          </div>
+        </div>
+        <div class="chart-tools">
+          <div id="currency" class="segments" role="group" aria-label="Գրաֆիկի արժույթը"></div>
+          <div class="legend"><span class="key-received">Ստացել եմ</span><span class="key-due">Պիտի ստանամ</span></div>
+        </div>
+        <div id="chart" class="chart"></div>
+        <p class="hint">Սեղմեք ամսվա վրա՝ միայն այդ ամսվա պատվերները տեսնելու համար։</p>
+      </section>
+
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Պատվերներ</h2>
+        <button id="clear-month" class="small-btn" type="button" hidden>✕ Բոլոր ամիսները</button>
+        <input id="search" type="search" placeholder="Փնտրել անունով" aria-label="Փնտրել անունով" autocomplete="off" />
+        <div id="filters" class="filters" role="group" aria-label="Զտել"></div>
+        <div id="list"></div>
+        <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
+      </section>
+
+      <div class="add-bar"><button id="add" class="primary" type="button">+ Նոր պատվեր</button></div>
+    </main>
+
+    <dialog id="order-dialog" aria-labelledby="form-title">
+      <form id="order-form" novalidate>
+        <div class="dialog-head">
+          <h2 id="form-title"></h2>
+          <button id="close-form" type="button" aria-label="Փակել">✕</button>
+        </div>
+        <div class="fields">
+          <label class="wide">Հաճախորդ<input name="client" maxlength="200" autocomplete="off" /></label>
+          <label class="wide">Instagram<input name="instagram" maxlength="200" placeholder="@anun" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+          <label class="wide">Պատվերի տեսակ<select name="order_type"></select></label>
+          <label>Գին<input name="price" inputmode="decimal" autocomplete="off" /></label>
+          <label>Արժույթ<select name="currency"></select></label>
+          <label>Վճարել է<input name="paid" inputmode="decimal" placeholder="0" autocomplete="off" /></label>
+          <label>Վիճակ<select name="status"></select></label>
+          <label>Պատվերի օր<input name="order_date" type="date" /></label>
+          <label>Հանձնելու օր<input name="due_date" type="date" /></label>
+          <label class="wide">Նշումներ<textarea name="notes" rows="3" maxlength="5000"></textarea></label>
+        </div>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Պահպանել</button>
+        <button id="delete" class="danger" type="button">Ջնջել պատվերը</button>
+      </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-text">
+      <p id="confirm-text"></p>
+      <form method="dialog">
+        <button class="secondary" value="no">Ոչ</button>
+        <button id="confirm-yes" class="danger-solid" value="yes"></button>
+      </form>
+    </dialog>
+
+    <div id="toast" role="status"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
