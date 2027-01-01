@@ -16,14 +16,14 @@ body { background: #faf7ff; }
 
 /* Բաժիններ */
 .off-tab { display: none; }
-#view-app { --rail: 80px; padding: 16px 12px calc(110px + env(safe-area-inset-bottom)) calc(var(--rail) + 12px + env(safe-area-inset-left)); max-width: 780px; }
-.tabs { position: fixed; inset: calc(68px + env(safe-area-inset-top)) auto 0 0; z-index: 2; display: flex; flex-direction: column; gap: 6px; width: calc(var(--rail) + env(safe-area-inset-left)); padding: 12px 3px 12px calc(3px + env(safe-area-inset-left)); overflow-y: auto; background: linear-gradient(#2a1458, var(--night)); }
-.tabs a { flex: none; display: grid; place-items: center; align-content: center; gap: 3px; min-height: 68px; border-radius: 16px; color: #e5dcf7; font-size: 0.64rem; letter-spacing: -0.03em; overflow-wrap: normal; font-weight: 600; text-decoration: none; }
-.tabs span { font-size: 1.6rem; line-height: 1.2; }
+#view-app { --rail: 50px; padding: 12px 10px calc(84px + env(safe-area-inset-bottom)) calc(var(--rail) + 10px + env(safe-area-inset-left)); max-width: 780px; }
+.tabs { position: fixed; inset: calc(68px + env(safe-area-inset-top)) auto 0 0; z-index: 2; display: flex; flex-direction: column; gap: 4px; width: calc(50px + env(safe-area-inset-left)); padding: 12px 3px 12px calc(3px + env(safe-area-inset-left)); overflow-y: auto; background: linear-gradient(#2a1458, var(--night)); }
+.tabs a { flex: none; display: grid; place-items: center; align-content: center; gap: 3px; min-height: 46px; border-radius: 13px; font-size: 0; text-decoration: none; }
+.tabs span { font-size: 1.35rem; line-height: 1.2; }
 .tabs [aria-current] { background: linear-gradient(130deg, #ffdf85, #e5b23c); color: #1d1300; }
 .tabs a:focus-visible { outline-color: #fff; outline-offset: -3px; }
-.add-bar { left: calc(80px + env(safe-area-inset-left)); padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); border: 0; background: none; pointer-events: none; }
-.add-bar .primary { pointer-events: auto; }
+.add-bar { left: auto; right: 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); border: 0; background: none; }
+.add-bar .primary { width: auto; min-height: 46px; padding: 6px 18px; font-size: 0.95rem; }
 #view-app .tile { padding: 14px 10px; }
 #view-app .sum { font-size: clamp(1rem, 4.6vw, 1.25rem); }
 #view-app .hero { gap: 12px; padding: 18px 12px; }
@@ -101,9 +101,42 @@ body { background: #faf7ff; }
 .game-cover { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px; background: rgb(21 11 46 / 0.55); }
 .game-cover p { font-size: 1.35rem; font-weight: 700; text-align: center; white-space: pre-line; }
 
+/* Կոմպակտ չափեր, որ էկրանին ավելի շատ բան տեղավորվի */
+.top { padding-block: calc(6px + env(safe-area-inset-top)) 6px; }
+.top img { width: 40px; height: 40px; }
+.top button { min-height: 44px; }
+.tabs { top: calc(56px + env(safe-area-inset-top)); }
+#view-app section { margin-bottom: 20px; }
+#view-app h2 { font-size: 1.1rem; }
+#view-app .hero { padding: 10px 12px; border-radius: 18px; margin-bottom: 14px; }
+#view-app .hero img { width: 60px; }
+.hero .bars { display: none; }
+.hero p { margin-top: 0; font-size: 0.9rem; }
+#view-app .tile { padding: 10px; border-radius: 16px; }
+#view-app .sum { font-size: 1.05rem; }
+.filters { flex-wrap: nowrap; gap: 6px; margin-inline: -10px; padding: 3px 10px; overflow-x: auto; scrollbar-width: none; }
+.filters button { flex: none; }
+#search { min-height: 46px; }
+.tile h3 { font-size: 0.82rem; }
+.game > p { font-size: 0.88rem; }
+.filters button { min-height: 44px; padding: 4px 11px; font-size: 0.86rem; }
+.card-main { padding: 10px 12px; font-size: 0.92rem; }
+.card-top { margin-bottom: 4px; }
+.card-top img { width: 52px; height: 39px; }
+.card-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 10px 10px; }
+.card-actions button { min-height: 44px; padding: 3px 4px; font-size: 0.8rem; line-height: 1.15; }
+.next-row { margin-top: 6px; padding: 6px 12px 6px 8px; font-size: 0.92rem; border-radius: 14px; }
+.next-row img { width: 44px; height: 33px; }
+.shine, .violet, .outline, #view-app .secondary { min-height: 46px; font-size: 0.95rem; }
+.panel { padding: 12px; border-radius: 18px; }
+.idea img { height: 130px; }
+.idea-out { min-height: 64px; font-size: 1.05rem; margin-bottom: 8px; }
+.game { padding: 12px 10px 10px; }
+.game-box { max-width: 340px; }
+
 @media (max-width: 480px) {
   .chart { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 10px; }
-  .bar { height: 90px; }
+  .bar { height: 64px; }
   .holiday { gap: 8px; padding: 10px 12px; font-size: 0.92rem; }
   .holiday-icon { font-size: 1.6rem; }
 }
@@ -111,8 +144,7 @@ body { background: #faf7ff; }
 @media (max-width: 380px) {
   .holiday { font-size: 0.78rem; }
   .card-top { gap: 8px; }
-  .card-top img { width: 48px; height: 36px; }
-  .card-actions button { padding-inline: 4px; font-size: 0.88rem; }
+  .card-actions button { padding-inline: 2px; font-size: 0.72rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
