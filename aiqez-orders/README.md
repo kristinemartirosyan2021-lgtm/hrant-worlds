@@ -8,6 +8,7 @@
 - `src/main.js`, `src/style.css`, `index.html` — էկրանը
 - `supabase/schema.sql` — աղյուսակը և Row Level Security-ն
 - `patver/`, `src/patver.js` — հաճախորդների հանրային ձևը (`/patver`, 3 լեզվով)
+- `src/quick.js` — արագ պատվերը `/works` էջում
 - `works/`, `src/works.js` — աշխատանքների հանրային էջը (`/works`), `supabase/works.sql` — դրա աղյուսակը և ֆայլերի պահոցը
 - `netlify/functions/` — հայտի ընդունումը և ամենօրյա հիշեցումը (10:03 Երևանի ժամով)
 - `src/push.js`, `public/sw.js` — հեռախոսի ծանուցումները

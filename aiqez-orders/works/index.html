@@ -23,11 +23,39 @@
       </div>
       <h2 data-t="title"></h2>
       <p data-t="intro"></p>
+      <h3 data-t="pick"></h3>
+      <div id="services" class="services"></div>
+      <h3 id="works-title" data-t="works"></h3>
       <div id="types" class="filters" role="group"></div>
       <div id="works" class="works"></div>
       <p id="empty" class="empty" hidden></p>
-      <div class="add-bar"><a id="order" class="primary" href="/patver" data-t="order"></a></div>
+      <div class="add-bar"><button id="order" class="primary" type="button" data-t="order"></button></div>
     </main>
+    <dialog id="quick-dialog" class="sheet" aria-labelledby="quick-title">
+      <div class="dialog-head">
+        <h2 id="quick-title" data-q="heading"></h2>
+        <button class="close" type="button">✕</button>
+      </div>
+      <form id="quick-form" novalidate>
+        <p id="quick-like" class="quick-like" hidden></p>
+        <h3 data-q="what"></h3>
+        <div id="quick-types" class="filters"></div>
+        <h3 data-q="why"></h3>
+        <div id="quick-occasions" class="filters"></div>
+        <label><span data-q="name"></span><input name="name" maxlength="200" autocomplete="name" /></label>
+        <label><span data-q="contact"></span><input name="contact" maxlength="200" autocapitalize="none" spellcheck="false" /></label>
+        <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" type="submit" data-q="send"></button>
+        <p class="hint" data-q="note"></p>
+        <a id="quick-more" class="plain" data-q="more"></a>
+      </form>
+      <div id="quick-done" class="quick-done" role="status" hidden>
+        <p data-q="done"></p>
+        <button class="secondary close" type="button" data-q="close"></button>
+      </div>
+    </dialog>
+    <div id="toast" role="status"></div>
     <script type="module" src="/src/works.js"></script>
   </body>
 </html>

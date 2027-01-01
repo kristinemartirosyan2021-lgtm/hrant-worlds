@@ -1,5 +1,6 @@
 // Հաճախորդի ձևը։ Բազային չի դիմում, ուղարկում է միայն /api/request ֆունկցիային։
 import { TYPES, TYPE_NAMES, todayISO } from './calc.js';
+import { sendRequest } from './request.js';
 import { initLang, pageParams } from './lang.js';
 
 const TEXTS = {
@@ -79,26 +80,14 @@ form.addEventListener('submit', async (e) => {
   const button = form.querySelector('[type=submit]');
   button.disabled = true;
   button.textContent = TEXTS[lang].sending;
-  try {
-    const res = await fetch('/api/request', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...data, lang }),
-    });
-    if (res.ok) {
-      form.reset();
-      form.hidden = true;
-      done.hidden = false;
-      scrollTo(0, 0);
-    } else {
-      setError(res.status === 429 ? 'errLimit' : 'errSend');
-    }
-  } catch {
-    setError('errSend');
-  } finally {
-    button.disabled = false;
-    button.textContent = TEXTS[lang].send;
-  }
+  const error = await sendRequest({ ...data, lang });
+  button.disabled = false;
+  button.textContent = TEXTS[lang].send;
+  if (error) return setError(error);
+  form.reset();
+  form.hidden = true;
+  done.hidden = false;
+  scrollTo(0, 0);
 });
 
 document.getElementById('again').addEventListener('click', () => {
