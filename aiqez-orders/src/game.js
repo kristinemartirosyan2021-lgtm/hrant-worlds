@@ -25,7 +25,6 @@ export function initGame() {
   const c = canvas.getContext('2d');
   c.scale(canvas.width / W, canvas.height / H);
 
-  let texts;
   let best = readBest();
   let sound = true;
   let audio;
@@ -83,10 +82,9 @@ export function initGame() {
 
   function showCover() {
     $('game-cover').hidden = Boolean(g);
-    $('game-start').textContent = finished ? texts.again : texts.play;
-    $('game-order').hidden = !finished;
+    $('game-start').textContent = finished ? '↻ Նորից խաղալ' : '▶ Սկսել խաղը';
     $('game-result').textContent = finished
-      ? [texts.result(finished.score), finished.record ? texts.record : ''].filter(Boolean).join('\n')
+      ? [`Դուք հավաքեցիք ${finished.score} միավոր`, finished.record ? 'Նոր ռեկորդ 🏆' : ''].filter(Boolean).join('\n')
       : '';
   }
 
@@ -172,17 +170,23 @@ export function initGame() {
 
   const showSound = () => {
     $('game-sound').textContent = sound ? '🔊' : '🔇';
-    $('game-sound').setAttribute('aria-label', sound ? texts.soundOff : texts.soundOn);
+    $('game-sound').setAttribute('aria-label', sound ? 'Ձայնն անջատել' : 'Ձայնը միացնել');
   };
   $('game-sound').addEventListener('click', () => { sound = !sound; showSound(); });
 
+  showCover();
+  showNumbers();
+  showSound();
+  draw();
+
   return {
-    setTexts(t) {
-      texts = t;
-      canvas.setAttribute('aria-label', t.gameTitle);
+    /** Ընդհատել՝ առանց արդյունքի (հավելվածից դուրս գալիս) */
+    stop() {
+      g = null;
+      finished = null;
+      canvas.classList.remove('playing');
       showCover();
       showNumbers();
-      showSound();
       draw();
     },
   };

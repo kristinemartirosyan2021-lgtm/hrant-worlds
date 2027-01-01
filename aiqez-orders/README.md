@@ -1,17 +1,15 @@
 # AIQEZ Պատվերներ 2027
 
-Պատվերների հաշվառման վեբ հավելված (PWA)՝ Vite + Supabase, հրապարակումը՝ Netlify։
+Պատվերների հաշվառման վեբ հավելված (PWA) մեկ մարդու համար, առանց հանրային էջերի՝ Vite + Supabase, հրապարակումը՝ Netlify։
 
 - `src/calc.js` — գումարների, զտիչների և CSV-ի հաշվարկները
 - `src/db.js` — կապը Supabase-ի հետ
 - `src/messages.js` — պատրաստի նամակները հաճախորդին
 - `src/main.js`, `src/style.css`, `index.html` — էկրանը
 - `supabase/schema.sql` — աղյուսակը և Row Level Security-ն
-- `patver/`, `src/patver.js` — հաճախորդների հանրային ձևը (`/patver`, 3 լեզվով)
-- `src/game.js` — «Բռնիր նոտաները» խաղը, `src/site.css` և `src/art/` — հանրային էջի տեսքն ու նկարները
-- `src/quick.js` — արագ պատվերը `/works` էջում
-- `works/`, `src/works.js` — աշխատանքների հանրային էջը (`/works`), `supabase/works.sql` — դրա աղյուսակը և ֆայլերի պահոցը
-- `netlify/functions/` — հայտի ընդունումը և ամենօրյա հիշեցումը (10:03 Երևանի ժամով)
+- `src/theme.css`, `src/art/` — գույներն ու նկարները
+- `src/ideas.js`, `src/game.js` — գաղափարները և «Բռնիր նոտաները» խաղը
+- `netlify/functions/` — ամենօրյա հիշեցումը (10:03 Երևանի ժամով)
 - `src/push.js`, `public/sw.js` — հեռախոսի ծանուցումները
 - `supabase/requests.sql` — հայտերի և ծանուցումների աղյուսակները
 - `.env.example` — անհրաժեշտ փոփոխականները (`.env`-ը GitHub չի գնում)
@@ -32,7 +30,7 @@ npm test
 3. Authentication → Sign In / Providers՝ անջատել «Allow new users to sign up»-ը։
 4. Authentication → URL Configuration → Site URL՝ գրել կայքի հասցեն (պետք է գաղտնաբառի վերականգնման համար)։
 
-5. Գործարկել `supabase/works.sql`-ը և `supabase/requests.sql`-ը, հետո կապել `REQUEST_SECRET`-ի հետ (գաղտնի բառն ինքը բազայում չի պահվում).
+5. Գործարկել `supabase/requests.sql`-ը, հետո կապել `REQUEST_SECRET`-ի հետ (գաղտնի բառն ինքը բազայում չի պահվում).
 
 ```sql
 insert into private.settings (owner_id, secret_hash)

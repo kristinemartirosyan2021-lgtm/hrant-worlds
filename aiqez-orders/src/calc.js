@@ -168,3 +168,22 @@ export function clientList(orders) {
     .map((c) => ({ ...c, count: c.orders.filter((o) => o.status !== 'cancelled').length, totals: totals(c.orders) }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
+
+const HOLIDAYS = [
+  ['01-06', '⛪', 'Սուրբ Ծնունդ'],
+  ['02-14', '❤️', 'Սիրահարների օր'],
+  ['03-08', '🌷', 'Մարտի 8'],
+  ['04-07', '💐', 'Մայրության և գեղեցկության օր'],
+  ['06-01', '🎈', 'Երեխաների օր'],
+  ['09-01', '🎒', 'Սեպտեմբերի 1'],
+  ['12-31', '🎄', 'Նոր տարի'],
+];
+
+/** Մոտակա count տոները և քանի օր է մնացել */
+export function nextHolidays(today, count) {
+  const year = Number(today.slice(0, 4));
+  return [year, year + 1]
+    .flatMap((y) => HOLIDAYS.map(([day, icon, name]) => ({ icon, name, days: daysBetween(today, `${y}-${day}`) })))
+    .filter((h) => h.days >= 0)
+    .slice(0, count);
+}

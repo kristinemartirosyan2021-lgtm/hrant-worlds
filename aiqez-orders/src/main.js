@@ -1,15 +1,20 @@
 import {
   supabase, isRecovery, fetchOrders, saveOrder, deleteOrder, fetchRequests, deleteRequest,
-  fetchWorks, addWork, deleteWork,
 } from './db.js';
 import { el } from './dom.js';
-import { shrinkImage } from './image.js';
+import { initGame } from './game.js';
+import { randomIdea } from './ideas.js';
+import songArt from './art/song.svg';
+import videoArt from './art/video.svg';
+import photoArt from './art/photo.svg';
+import cartoonArt from './art/cartoon.svg';
+import otherArt from './art/other.svg';
 import { LANGS, messagesFor } from './messages.js';
 import { pushSupported, pushEnabled, enablePush, disablePush } from './push.js';
 import {
   CURRENCIES, STATUSES, TYPES, FILTERS, totals, debt, isOverdue, inMonth, matches, sortOrders,
   todayISO, daysBetween, formatDate, formatMoney, parseMoney, cleanInstagram, toCSV, orderFromRequest,
-  nextStatus, clientKey, clientList,
+  nextStatus, clientKey, clientList, nextHolidays,
 } from './calc.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,6 +23,8 @@ const MONTHS = [
   'Հուլիս', 'Օգոստոս', 'Սեպտեմբեր', 'Հոկտեմբեր', 'Նոյեմբեր', 'Դեկտեմբեր',
 ];
 const MONTHS_SHORT = ['Հնվ', 'Փտվ', 'Մրտ', 'Ապր', 'Մյս', 'Հնս', 'Հլս', 'Օգս', 'Սեպ', 'Հոկ', 'Նոյ', 'Դեկ'];
+
+const ART = Object.fromEntries(TYPES.map((t, i) => [t, [songArt, videoArt, photoArt, cartoonArt, otherArt][i]]));
 
 const initialState = () => ({
   orders: null, // null՝ դեռ չի բեռնվել
@@ -89,7 +96,7 @@ function renderSummary(orders) {
   const active = orders.filter((o) => o.status !== 'cancelled').length;
   const cancelled = orders.length - active;
   const tile = (label, field) =>
-    el('div', { className: 'tile' }, el('h3', { textContent: label }),
+    el('div', { className: `tile ${field}` }, el('h3', { textContent: label }),
       ...shown.map((c) => el('p', { className: 'sum', textContent: formatMoney(sums[c][field], c) })));
 
   const client = state.client && state.orders.find((o) => clientKey(o) === state.client)?.client;
@@ -159,10 +166,13 @@ function card(o, today) {
 
   return el('article', { className: `card${late ? ' late' : ''}` },
     el('button', { type: 'button', className: 'card-main', onclick: () => openForm(o) },
-      el('span', { className: 'card-head' },
-        el('strong', { textContent: o.client }),
-        el('span', { className: `badge ${o.status}`, textContent: STATUSES[o.status] })),
-      el('span', { className: 'type', textContent: o.order_type }),
+      el('span', { className: 'card-top' },
+        el('img', { src: ART[o.order_type] ?? otherArt, alt: '', width: 76, height: 57 }),
+        el('span', { className: 'card-title' },
+          el('span', { className: 'card-head' },
+            el('strong', { textContent: o.client }),
+            el('span', { className: `badge ${o.status}`, textContent: STATUSES[o.status] })),
+          el('span', { className: 'type', textContent: o.order_type }))),
       line('Գին', money(o.price)),
       line('Վճարել է', money(o.paid)),
       left ? line('Մնացել է', money(left)) : null,
@@ -250,6 +260,7 @@ function render() {
   }
   const monthOrders = clientOrders.filter((o) => inMonth(o, state.month));
   renderRequests();
+  renderCorner();
   renderSummary(monthOrders);
   renderChart(clientOrders);
   renderList(monthOrders);
@@ -494,83 +505,71 @@ $('csv').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 
-$('copy-link').addEventListener('click', () => copy(`${location.origin}/patver`, 'Հղումը պատճենված է'));
+// ---------- Իմ անկյունը ----------
 
-// ---------- Իմ աշխատանքները (հանրային էջ) ----------
+const game = initGame();
 
-const MAX_FILE = 20 * 1024 * 1024; // նույնը՝ supabase/works.sql-ում
-const workForm = $('work-form');
-workForm.elements.order_type.append(...TYPES.map((t) => new Option(t, t)));
-let works = [];
+const goalForm = $('goal-form');
+// Նպատակը պահվում է միայն այս հեռախոսում
+const GOAL = 'aiqez-goal';
+const readGoal = () => { try { return Number(localStorage.getItem(GOAL)) || 0; } catch { return 0; } };
 
-function renderWorks() {
-  $('works-list').replaceChildren(...(works.length
-    ? works.map((w) => el('div', { className: 'message' },
-      el('strong', { textContent: w.title }),
-      el('p', { className: 'type', textContent: w.order_type }),
-      el('button', { type: 'button', className: 'danger', textContent: 'Հանել էջից', onclick: () => removeWork(w) })))
-    : [el('p', { className: 'empty', textContent: 'Դեռ աշխատանք չկա։ Ավելացրեք առաջինը։' })]));
-}
-
-async function removeWork(w) {
-  if (!(await confirmAsk(`Հանե՞լ «${w.title}» աշխատանքը էջից։ Ֆայլն էլ կջնջվի։`, 'Այո, հանել'))) return;
-  try {
-    await deleteWork(w);
-    works = works.filter((x) => x.id !== w.id);
-    renderWorks();
-    toast('Հանված է');
-  } catch (err) {
-    console.error(err);
-    toast(`Չստացվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
-  }
-}
-
-$('works-open').addEventListener('click', async () => {
-  setError(workForm, '');
-  $('works-dialog').showModal();
-  try {
-    works = await fetchWorks();
-    renderWorks();
-  } catch (err) {
-    console.error(err);
-    $('works-list').replaceChildren(el('p', { className: 'empty', textContent: `Չհաջողվեց բեռնել։ ${reason(err)}` }));
-  }
-});
-
-workForm.addEventListener('submit', (e) => {
+goalForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  setError(workForm, '');
-  const f = workForm.elements;
-  const title = f.title.value.trim();
-  const link = f.link.value.trim();
-  const cover = f.cover.files[0];
-  const media = f.media.files[0];
-  if (!title) return setError(workForm, 'Գրեք աշխատանքի անունը։');
-  if (!cover && !media && !link) return setError(workForm, 'Ավելացրեք նկար, երգ, վիդեո կամ հղում։');
-  if (link && !/^https:\/\/\S+\.\S+$/.test(link)) return setError(workForm, 'Հղումը պիտի սկսվի https://-ով։');
-  if (media && !/^(audio|video)\//.test(media.type)) return setError(workForm, 'Ընտրեք երգ կամ վիդեո ֆայլ։');
-  if (media && media.size > MAX_FILE) {
-    return setError(workForm, 'Ֆայլը 20 ՄԲ-ից մեծ է։ Դրեք Instagram-ի կամ YouTube-ի հղումը։');
+  setError(goalForm, '');
+  const goal = parseMoney(goalForm.elements.goal.value);
+  if (Number.isNaN(goal)) return setError(goalForm, 'Գրեք միայն թիվ, օրինակ՝ 200 000։');
+  try {
+    localStorage.setItem(GOAL, goal);
+  } catch {
+    return setError(goalForm, 'Հեռախոսը թույլ չտվեց պահպանել։');
   }
-  const button = workForm.querySelector('[type=submit]');
-  return busy(workForm, async () => {
-    button.textContent = 'Վերբեռնվում է…';
-    try {
-      const small = cover && (await shrinkImage(cover));
-      works = [await addWork({ title, order_type: f.order_type.value, link, cover: small, media }), ...works];
-      workForm.reset();
-      renderWorks();
-      toast('Ավելացված է էջում');
-    } catch (err) {
-      console.error(err);
-      setError(workForm, `Չավելացվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
-    } finally {
-      button.textContent = 'Ավելացնել էջում';
-    }
-  });
+  goalForm.hidden = true;
+  return renderCorner();
+});
+$('goal-edit').addEventListener('click', () => {
+  goalForm.hidden = !goalForm.hidden;
+  goalForm.elements.goal.value = readGoal() || '';
+  if (!goalForm.hidden) goalForm.elements.goal.focus();
 });
 
-$('copy-works').addEventListener('click', () => copy(`${location.origin}/works`, 'Հղումը պատճենված է'));
+let idea = randomIdea();
+const showIdea = () => {
+  $('idea').textContent = idea.text;
+  $('idea-type').textContent = idea.type;
+  $('idea-art').src = ART[idea.type];
+};
+showIdea();
+$('idea-next').addEventListener('click', () => { idea = randomIdea(idea); showIdea(); });
+$('idea-copy').addEventListener('click', () => copy(idea.text, 'Գաղափարը պատճենված է'));
+
+function renderCorner() {
+  const today = todayISO();
+  const hour = new Date().getHours();
+  const hello = hour < 5 || hour > 21 ? 'Բարի գիշեր 🌙' : hour < 12 ? 'Բարի լույս ☀️' : hour < 18 ? 'Բարի օր 👋' : 'Բարի երեկո ✨';
+  const todo = state.orders.filter((o) => FILTERS.todo.test(o)).length;
+  const late = state.orders.filter((o) => isOverdue(o, today)).length;
+  $('hello').textContent = hello;
+  $('hello-text').textContent = [
+    todo ? `Անելու պատվերներ՝ ${todo}` : 'Բոլոր պատվերներն արված են 🎉',
+    late ? `Ուշացած՝ ${late}` : '',
+  ].filter(Boolean).join(' · ');
+
+  const goal = readGoal();
+  const got = totals(state.orders.filter((o) => inMonth(o, today.slice(0, 7)))).AMD.received;
+  const percent = goal ? Math.min(100, Math.floor((got / goal) * 100)) : 0;
+  $('goal-text').textContent = goal
+    ? `${formatMoney(got, 'AMD')} / ${formatMoney(goal, 'AMD')}${percent === 100 ? ' 🏆' : ` · ${percent}%`}`
+    : 'Գրեք, թե այս ամիս ինչքան եք ուզում վաստակել։';
+  $('goal-fill').style.width = `${percent}%`;
+  $('goal-edit').textContent = goal ? 'Փոխել նպատակը' : 'Դնել նպատակ';
+
+  $('holidays').replaceChildren(...nextHolidays(today, 3).map((h, i) =>
+    el('div', { className: `holiday h${i}` },
+      el('span', { className: 'holiday-icon', textContent: h.icon, 'aria-hidden': 'true' }),
+      el('strong', { textContent: h.name }),
+      el('span', { textContent: h.days ? `${h.days} օր մնաց` : 'Այսօր է 🎉' }))));
+}
 
 async function renderPush() {
   $('push').hidden = !pushSupported;
@@ -651,9 +650,9 @@ function enterApp() {
 
 function leaveApp() {
   state = initialState();
-  works = [];
+  game.stop();
   $('search').value = '';
-  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list', 'works-list']) $(id).replaceChildren();
+  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list']) $(id).replaceChildren();
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   show('login');
 }

@@ -10,6 +10,7 @@
     <link rel="icon" type="image/png" href="/icons/favicon.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/theme.css" />
   </head>
   <body>
     <header class="top">
@@ -27,6 +28,7 @@
     </main>
 
     <main id="view-login" class="narrow" hidden>
+      <img class="login-logo" src="/icons/icon-512.png" alt="AIQEZ" width="170" height="170" />
       <h2>Մուտք</h2>
       <form id="login-form">
         <label>Էլ. փոստ
@@ -53,6 +55,22 @@
     </main>
 
     <main id="view-app" hidden>
+      <section class="hero">
+        <img src="/icons/icon-512.png" alt="" width="112" height="112" />
+        <div>
+          <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <h2 id="hello"></h2>
+          <p id="hello-text"></p>
+        </div>
+      </section>
+
+      <nav class="jumps" aria-label="Արագ անցում">
+        <a href="#corner-title"><span aria-hidden="true">🎯</span>Նպատակ</a>
+        <a href="#holidays-title"><span aria-hidden="true">🎉</span>Տոներ</a>
+        <a href="#idea-title"><span aria-hidden="true">💡</span>Գաղափար</a>
+        <a href="#game-title"><span aria-hidden="true">🎮</span>Խաղ</a>
+      </nav>
+
       <div id="load-error" class="banner" role="alert" hidden>
         <span>Չհաջողվեց բեռնել պատվերները։ Ստուգեք ինտերնետը։</span>
         <button id="retry" type="button">Կրկնել</button>
@@ -96,18 +114,58 @@
         <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
       </section>
 
-      <section aria-labelledby="my-works-title">
-        <h2 id="my-works-title">Իմ աշխատանքների էջը</h2>
-        <p class="hint">Հանրային էջ՝ ձեր երգերով և վիդեոներով։ Հաճախորդը դիտում է և միանգամից պատվիրում։ Այս հղումը դրեք Instagram-ի բիոյում։</p>
-        <button id="works-open" class="secondary" type="button">Ավելացնել կամ հանել աշխատանք</button>
-        <button id="copy-works" class="secondary" type="button">Պատճենել էջի հղումը</button>
-        <a class="secondary" href="/works" target="_blank" rel="noopener">Տեսնել էջը</a>
+      <section aria-labelledby="corner-title">
+        <h2 id="corner-title">🎯 Ամսվա նպատակը</h2>
+        <div class="panel goal">
+          <p id="goal-text"></p>
+          <div class="goal-line"><div id="goal-fill"></div></div>
+          <form id="goal-form" novalidate hidden>
+            <label>Այս ամսվա նպատակը՝ ֏<input name="goal" inputmode="decimal" maxlength="15" autocomplete="off" /></label>
+            <p class="error" role="alert" hidden></p>
+            <button class="violet" type="submit">Պահպանել</button>
+          </form>
+          <button id="goal-edit" class="outline" type="button"></button>
+        </div>
       </section>
 
-      <section aria-labelledby="form-link-title">
-        <h2 id="form-link-title">Հաճախորդների ձև</h2>
-        <p class="hint">Մանրամասն ձևի հղումը։ Ուղարկված հայտերը կերևան այս էջի վերևում։</p>
-        <button id="copy-link" class="secondary" type="button">Պատճենել ձևի հղումը</button>
+      <section aria-labelledby="holidays-title">
+        <h2 id="holidays-title">🎉 Մոտակա տոները</h2>
+        <div id="holidays" class="holidays"></div>
+        <p class="hint">Տոնից 2-3 շաբաթ առաջ լավ ժամանակ է հին հաճախորդներին գրելու։</p>
+      </section>
+
+      <section aria-labelledby="idea-title">
+        <h2 id="idea-title">💡 Ի՞նչ ստեղծել այսօր</h2>
+        <div class="panel idea">
+          <img id="idea-art" alt="" width="400" height="300" />
+          <p id="idea-type" class="type"></p>
+          <p id="idea" class="idea-out" role="status"></p>
+          <button id="idea-next" class="violet" type="button">🎲 Նոր գաղափար</button>
+          <button id="idea-copy" class="outline" type="button">Պատճենել</button>
+        </div>
+      </section>
+
+      <section id="game-section" class="game" aria-labelledby="game-title">
+        <h2 id="game-title">🎮 Բռնիր նոտաները</h2>
+        <p>Շարժեք ականջակալը մատով։ 🎵 1 միավոր, ⭐ 3 միավոր, 💣 հանում է 2-ը։</p>
+        <div class="game-bar">
+          <span>Միավոր <b id="game-score">0</b></span>
+          <span>⏱ <b id="game-time">30</b></span>
+          <span>🏆 <b id="game-best">0</b></span>
+          <button id="game-sound" type="button"></button>
+        </div>
+        <div class="game-box">
+          <canvas id="game" width="720" height="840" role="img" aria-label="Բռնիր նոտաները"></canvas>
+          <div id="game-cover" class="game-cover">
+            <p id="game-result" role="status"></p>
+            <button id="game-start" class="shine" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="push-title">
+        <h2 id="push-title">🔔 Հիշեցումներ</h2>
+        <p class="hint">Ամեն առավոտ ժամը 10-ի կողմերը կհիշեցնի այսօրվա, վաղվա և ուշացած պատվերները։</p>
         <button id="push" class="secondary" type="button" hidden></button>
       </section>
 
@@ -153,24 +211,6 @@
         <button class="close" type="button" aria-label="Փակել">✕</button>
       </div>
       <div id="clients-list"></div>
-    </dialog>
-
-    <dialog id="works-dialog" class="sheet" aria-labelledby="works-title">
-      <div class="dialog-head">
-        <h2 id="works-title">Իմ աշխատանքները</h2>
-        <button class="close" type="button" aria-label="Փակել">✕</button>
-      </div>
-      <form id="work-form" novalidate>
-        <label>Անունը<input name="title" maxlength="200" placeholder="Օրինակ՝ Երգ Անիի ծննդյան համար" autocomplete="off" /></label>
-        <label>Տեսակը<select name="order_type"></select></label>
-        <label>Նկար<input name="cover" type="file" accept="image/*" /></label>
-        <label>Երգ կամ կարճ վիդեո (մինչև 20 ՄԲ)<input name="media" type="file" accept="audio/*,video/*" /></label>
-        <label>Կամ հղում (Instagram, YouTube)<input name="link" type="url" placeholder="https://" autocomplete="off" /></label>
-        <p class="hint">Եթե աշխատանքում հաճախորդի նկարը, ձայնը կամ անունն է, նախ նրա թույլտվությունը հարցրեք։</p>
-        <p class="error" role="alert" hidden></p>
-        <button class="primary" type="submit">Ավելացնել էջում</button>
-      </form>
-      <div id="works-list"></div>
     </dialog>
 
     <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-text">

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   totals, debt, isOverdue, FILTERS, inMonth, matches, sortOrders, todayISO, formatMoney, parseMoney,
-  cleanInstagram, toCSV, orderFromRequest, clientList, nextStatus,
+  cleanInstagram, toCSV, orderFromRequest, clientList, nextStatus, nextHolidays,
 } from '../src/calc.js';
 import { messagesFor } from '../src/messages.js';
 
@@ -101,4 +101,10 @@ test('հաճախորդներ, հաջորդ վիճակ, նամակներ', () => 
   assert.equal(messagesFor(o, 'ru').length, 4);
   assert.match(messagesFor(o, 'ru')[1].text, /AI-песня.*10\u00a0000\u00a0֏/);
   assert.equal(messagesFor(order({ price: 5, paid: 5 }), 'hy').length, 3, 'առանց պարտքի հիշեցում չկա');
+});
+
+test('մոտակա տոները՝ նաև տարվա վերջում', () => {
+  const list = (day) => nextHolidays(day, 2).map((h) => [h.name, h.days]);
+  assert.deepEqual(list('2027-02-13'), [['Սիրահարների օր', 1], ['Մարտի 8', 23]]);
+  assert.deepEqual(list('2027-12-31'), [['Նոր տարի', 0], ['Սուրբ Ծնունդ', 6]]);
 });
