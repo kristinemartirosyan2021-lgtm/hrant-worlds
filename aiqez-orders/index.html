@@ -55,7 +55,12 @@
     </main>
 
     <main id="view-app" hidden>
-      <section class="hero">
+      <div id="load-error" class="banner" role="alert" hidden>
+        <span>Չհաջողվեց բեռնել պատվերները։ Ստուգեք ինտերնետը։</span>
+        <button id="retry" type="button">Կրկնել</button>
+      </div>
+
+      <section data-tabs="home" class="hero">
         <img src="/icons/icon-512.png" alt="" width="112" height="112" />
         <div>
           <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -64,30 +69,41 @@
         </div>
       </section>
 
-      <nav class="jumps" aria-label="Արագ անցում">
-        <a href="#corner-title"><span aria-hidden="true">🎯</span>Նպատակ</a>
-        <a href="#holidays-title"><span aria-hidden="true">🎉</span>Տոներ</a>
-        <a href="#idea-title"><span aria-hidden="true">💡</span>Գաղափար</a>
-        <a href="#game-title"><span aria-hidden="true">🎮</span>Խաղ</a>
-      </nav>
-
-      <div id="load-error" class="banner" role="alert" hidden>
-        <span>Չհաջողվեց բեռնել պատվերները։ Ստուգեք ինտերնետը։</span>
-        <button id="retry" type="button">Կրկնել</button>
-      </div>
-
-      <section id="requests" aria-labelledby="requests-title" hidden>
+      <section data-tabs="home orders" id="requests" aria-labelledby="requests-title" hidden>
         <h2 id="requests-title"></h2>
         <div id="requests-list"></div>
       </section>
 
-      <section aria-labelledby="sum-title">
-        <h2 id="sum-title"></h2>
+      <div class="active-filters" data-tabs="home orders money">
         <button id="clear-client" class="small-btn" type="button" hidden>✕ Բոլոր հաճախորդները</button>
+        <button id="clear-month" class="small-btn" type="button" hidden>✕ Բոլոր ամիսները</button>
+      </div>
+
+      <section data-tabs="home money" aria-labelledby="sum-title">
+        <h2 id="sum-title"></h2>
         <div id="summary" class="summary"></div>
       </section>
 
-      <section aria-labelledby="chart-title">
+      <section data-tabs="home" aria-labelledby="next-title">
+        <h2 id="next-title">⏰ Մոտակա գործերը</h2>
+        <div id="next"></div>
+      </section>
+
+      <section data-tabs="home" aria-labelledby="push-title">
+        <h2 id="push-title">🔔 Հիշեցումներ</h2>
+        <p class="hint">Ամեն առավոտ ժամը 10-ի կողմերը կհիշեցնի այսօրվա, վաղվա և ուշացած պատվերները։</p>
+        <button id="push" class="secondary" type="button" hidden></button>
+      </section>
+
+      <section data-tabs="orders" aria-labelledby="list-title">
+        <h2 id="list-title">Պատվերներ</h2>
+        <input id="search" type="search" placeholder="Փնտրել անունով" aria-label="Փնտրել անունով" autocomplete="off" />
+        <div id="filters" class="filters" role="group" aria-label="Զտել"></div>
+        <div id="list"></div>
+        <button id="clients-open" class="secondary" type="button">Հաճախորդների ցուցակ</button>
+      </section>
+
+      <section data-tabs="money" aria-labelledby="chart-title">
         <div class="section-head">
           <h2 id="chart-title">Ամիսներով</h2>
           <div class="year">
@@ -104,17 +120,7 @@
         <p class="hint">Սեղմեք ամսվա վրա՝ միայն այդ ամսվա պատվերները տեսնելու համար։</p>
       </section>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Պատվերներ</h2>
-        <button id="clear-month" class="small-btn" type="button" hidden>✕ Բոլոր ամիսները</button>
-        <input id="search" type="search" placeholder="Փնտրել անունով" aria-label="Փնտրել անունով" autocomplete="off" />
-        <div id="filters" class="filters" role="group" aria-label="Զտել"></div>
-        <div id="list"></div>
-        <button id="clients-open" class="secondary" type="button">Հաճախորդների ցուցակ</button>
-        <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
-      </section>
-
-      <section aria-labelledby="corner-title">
+      <section data-tabs="money" aria-labelledby="corner-title">
         <h2 id="corner-title">🎯 Ամսվա նպատակը</h2>
         <div class="panel goal">
           <p id="goal-text"></p>
@@ -128,13 +134,12 @@
         </div>
       </section>
 
-      <section aria-labelledby="holidays-title">
-        <h2 id="holidays-title">🎉 Մոտակա տոները</h2>
-        <div id="holidays" class="holidays"></div>
-        <p class="hint">Տոնից 2-3 շաբաթ առաջ լավ ժամանակ է հին հաճախորդներին գրելու։</p>
+      <section data-tabs="money" aria-labelledby="csv-title">
+        <h2 id="csv-title">📥 Excel</h2>
+        <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
       </section>
 
-      <section aria-labelledby="idea-title">
+      <section data-tabs="ideas" aria-labelledby="idea-title">
         <h2 id="idea-title">💡 Ի՞նչ ստեղծել այսօր</h2>
         <div class="panel idea">
           <img id="idea-art" alt="" width="400" height="300" />
@@ -145,7 +150,13 @@
         </div>
       </section>
 
-      <section id="game-section" class="game" aria-labelledby="game-title">
+      <section data-tabs="ideas" aria-labelledby="holidays-title">
+        <h2 id="holidays-title">🎉 Մոտակա տոները</h2>
+        <div id="holidays" class="holidays"></div>
+        <p class="hint">Տոնից 2-3 շաբաթ առաջ լավ ժամանակ է հին հաճախորդներին գրելու։</p>
+      </section>
+
+      <section data-tabs="play" id="game-section" class="game" aria-labelledby="game-title">
         <h2 id="game-title">🎮 Բռնիր նոտաները</h2>
         <p>Շարժեք ականջակալը մատով։ 🎵 1 միավոր, ⭐ 3 միավոր, 💣 հանում է 2-ը։</p>
         <div class="game-bar">
@@ -163,13 +174,15 @@
         </div>
       </section>
 
-      <section aria-labelledby="push-title">
-        <h2 id="push-title">🔔 Հիշեցումներ</h2>
-        <p class="hint">Ամեն առավոտ ժամը 10-ի կողմերը կհիշեցնի այսօրվա, վաղվա և ուշացած պատվերները։</p>
-        <button id="push" class="secondary" type="button" hidden></button>
-      </section>
+      <div class="add-bar" data-tabs="home orders"><button id="add" class="primary" type="button">+ Նոր պատվեր</button></div>
 
-      <div class="add-bar"><button id="add" class="primary" type="button">+ Նոր պատվեր</button></div>
+      <nav class="tabs" aria-label="Բաժիններ">
+        <a href="#home"><span aria-hidden="true">🏠</span>Գլխավոր</a>
+        <a href="#orders"><span aria-hidden="true">📋</span>Պատվերներ</a>
+        <a href="#money"><span aria-hidden="true">💰</span>Հաշիվ</a>
+        <a href="#ideas"><span aria-hidden="true">💡</span>Գաղափար</a>
+        <a href="#play"><span aria-hidden="true">🎮</span>Խաղ</a>
+      </nav>
     </main>
 
     <dialog id="order-dialog" aria-labelledby="form-title">

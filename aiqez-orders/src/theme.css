@@ -14,12 +14,24 @@ body { background: #faf7ff; }
 .bars i:nth-child(2n) { animation-delay: -0.9s; }
 @keyframes bar { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
 
-html { scroll-behavior: smooth; }
-#view-app h2 { scroll-margin-top: calc(84px + env(safe-area-inset-top)); }
-.hero { margin-bottom: 14px; }
-.jumps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 30px; }
-.jumps a { display: grid; place-items: center; min-height: 72px; padding: 8px 2px; border-radius: 18px; background: #fff; box-shadow: 0 3px 12px rgb(40 15 90 / 0.12); color: #3d1499; font-size: 0.8rem; font-weight: 600; text-decoration: none; }
-.jumps span { font-size: 1.6rem; }
+/* Բաժիններ */
+.off-tab { display: none; }
+#view-app { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+.tabs { position: fixed; inset: auto 0 0; z-index: 3; display: flex; justify-content: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -3px 18px rgb(40 15 90 / 0.16); }
+.tabs a { flex: 1 1 0; display: grid; place-items: center; align-content: center; gap: 2px; max-width: 136px; min-width: 0; min-height: 58px; border-radius: 16px; color: #5b5468; font-size: clamp(0.6rem, 2.9vw, 0.78rem); font-weight: 600; text-decoration: none; }
+.tabs span { font-size: 1.45rem; line-height: 1.2; }
+.tabs [aria-current] { background: #ece3ff; color: #4a17b8; }
+.add-bar { inset: auto 0 calc(70px + env(safe-area-inset-bottom)); padding: 10px 16px; border: 0; background: none; pointer-events: none; }
+.add-bar .primary { pointer-events: auto; }
+#toast { inset: auto 16px calc(160px + env(safe-area-inset-bottom)); }
+.active-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.active-filters .small-btn { margin: 0 0 16px; border: 0; border-radius: 24px; background: #ece3ff; color: #3d1499; font-weight: 600; }
+.next-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 10px 14px 10px 10px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 3px 12px rgb(40 15 90 / 0.12); text-align: left; }
+.next-row img { flex: none; border-radius: 10px; }
+.next-name { flex: 1; min-width: 0; }
+.next-name strong, .next-name span { display: block; }
+.next-name span { color: var(--muted); font-size: 0.88rem; }
+.next-row b { flex: none; max-width: 38%; text-align: right; font-size: 0.9rem; }
 
 /* Կոճակներ */
 .primary, .shine { border: 0; border-radius: 30px; color: #1d1300; background: linear-gradient(100deg, #ffdf85, #e5b23c 55%, #ffcf5c); box-shadow: 0 5px 16px rgb(217 172 58 / 0.4); }
@@ -86,7 +98,6 @@ html { scroll-behavior: smooth; }
 .game-cover p { font-size: 1.35rem; font-weight: 700; text-align: center; white-space: pre-line; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .bars i { animation: none; transform: scaleY(0.6); }
   .goal-line div { transition: none; }
 }

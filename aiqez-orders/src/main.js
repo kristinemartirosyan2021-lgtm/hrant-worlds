@@ -145,7 +145,7 @@ function renderChart(orders) {
         onclick: () => {
           state.month = state.month === m.key ? null : m.key;
           render();
-          if (state.month) $('list-title').scrollIntoView({ behavior: 'smooth' });
+          if (state.month) location.hash = 'orders';
         },
       },
       bar,
@@ -261,6 +261,7 @@ function render() {
   const monthOrders = clientOrders.filter((o) => inMonth(o, state.month));
   renderRequests();
   renderCorner();
+  renderNext();
   renderSummary(monthOrders);
   renderChart(clientOrders);
   renderList(monthOrders);
@@ -376,6 +377,7 @@ $('clients-open').addEventListener('click', () => {
         $('search').value = '';
         $('clients-dialog').close();
         render();
+        location.hash = 'orders';
         scrollTo(0, 0);
       },
     },
@@ -504,6 +506,41 @@ $('csv').addEventListener('click', () => {
   el('a', { href: url, download: `AIQEZ-patverner-${todayISO()}.csv` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
+
+// ---------- Բաժիններ ----------
+
+/** Բաժինը հասցեի #-ում է, որ հեռախոսի «հետ» կոճակը նախորդ բաժինը բացի */
+function showTab() {
+  const links = [...document.querySelectorAll('.tabs a')];
+  const link = links.find((a) => a.hash === location.hash) ?? links[0];
+  const tab = link.hash.slice(1);
+  for (const node of document.querySelectorAll('[data-tabs]')) {
+    node.classList.toggle('off-tab', !node.dataset.tabs.split(' ').includes(tab));
+  }
+  for (const a of links) {
+    if (a === link) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (tab !== 'play') game.stop();
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', showTab);
+
+/** Գլխավոր էջի կարճ ցուցակը՝ 5 ամենամոտ բաց պատվերը */
+function renderNext() {
+  const today = todayISO();
+  const open = sortOrders(state.orders.filter((o) => nextStatus(o))).slice(0, 5);
+  $('next').replaceChildren(...(open.length
+    ? open.map((o) => {
+      const days = o.due_date ? daysBetween(today, o.due_date) : null;
+      const when = days === null ? 'Օր չկա' : days < 0 ? `Ուշացել է ${-days} օր` : days === 0 ? 'Այսօր' : days === 1 ? 'Վաղը' : `${days} օր`;
+      return el('button', { type: 'button', className: 'next-row', onclick: () => openForm(o) },
+        el('img', { src: ART[o.order_type] ?? otherArt, alt: '', width: 60, height: 45 }),
+        el('span', { className: 'next-name' }, el('strong', { textContent: o.client }), el('span', { textContent: o.order_type })),
+        el('b', { className: days !== null && days < 0 ? 'red' : '', textContent: when }));
+    })
+    : [el('p', { className: 'empty', textContent: 'Բաց պատվեր չկա։ Սեղմեք «+ Նոր պատվեր»։' })]));
+}
 
 // ---------- Իմ անկյունը ----------
 
@@ -644,6 +681,7 @@ $('logout').addEventListener('click', async () => {
 
 function enterApp() {
   show('app');
+  showTab();
   renderPush();
   load();
 }
@@ -652,7 +690,7 @@ function leaveApp() {
   state = initialState();
   game.stop();
   $('search').value = '';
-  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list']) $(id).replaceChildren();
+  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list', 'next']) $(id).replaceChildren();
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   show('login');
 }
