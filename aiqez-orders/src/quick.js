@@ -33,6 +33,8 @@ const TEXTS = {
   },
 };
 
+export const OCCASIONS = Object.fromEntries(Object.entries(TEXTS).map(([k, t]) => [k, t.occasions]));
+
 const $ = (id) => document.getElementById(id);
 const dialog = $('quick-dialog');
 const form = $('quick-form');
@@ -65,10 +67,10 @@ function render() {
   $('quick-more').href = `/patver?${params}`;
 }
 
-/** type՝ TYPES-ի համարը կամ null, like՝ աշխատանքի անունը կամ '' */
-export function openQuick(pageLang, type = null, like = '') {
+/** type և occasion՝ համարը ցուցակում կամ null, like՝ աշխատանքի անունը կամ գաղափարը */
+export function openQuick(pageLang, { type = null, occasion = null, like = '' } = {}) {
   lang = pageLang;
-  choice = { type, occasion: null, like };
+  choice = { type, occasion, like };
   form.hidden = false;
   $('quick-done').hidden = true;
   setError('');

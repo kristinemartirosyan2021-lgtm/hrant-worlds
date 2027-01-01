@@ -1,11 +1,10 @@
 import {
   supabase, isRecovery, fetchOrders, saveOrder, deleteOrder, fetchRequests, deleteRequest,
   fetchWorks, addWork, deleteWork,
-  fetchPayMethods, addPayMethod, deletePayMethod, payToken, fetchClaims, clearClaim,
 } from './db.js';
 import { el } from './dom.js';
-import { readQR, shrinkImage } from './image.js';
-import { LANGS, messagesFor, payMessage } from './messages.js';
+import { shrinkImage } from './image.js';
+import { LANGS, messagesFor } from './messages.js';
 import { pushSupported, pushEnabled, enablePush, disablePush } from './push.js';
 import {
   CURRENCIES, STATUSES, TYPES, FILTERS, totals, debt, isOverdue, inMonth, matches, sortOrders,
@@ -23,7 +22,6 @@ const MONTHS_SHORT = ['Հնվ', 'Փտվ', 'Մրտ', 'Ապր', 'Մյս', 'Հնս'
 const initialState = () => ({
   orders: null, // null՝ դեռ չի բեռնվել
   requests: [],
-  claims: [], // pay_links տողեր՝ «Վճարեցի» սեղմածները
   month: null, // 'YYYY-MM' կամ null
   client: null, // clientKey կամ null
   year: new Date().getFullYear(),
@@ -173,7 +171,6 @@ function card(o, today) {
     el('div', { className: 'card-actions' },
       next ? action(`→ ${STATUSES[next]}`, (e) => changeOrder(o, { status: next }, e.currentTarget)) : null,
       left ? action('Վճարեց ամբողջը', (e) => markPaid(o, e.currentTarget)) : null,
-      left ? action('Վճարման հղում', (e) => sendPayLink(o, e.currentTarget)) : null,
       action('✉ Նամակ', () => openMessages(o)),
       action('Փոխել', () => openForm(o)),
       action('Ջնջել', () => removeOrder(o), 'del')),
@@ -252,7 +249,6 @@ function render() {
     return render();
   }
   const monthOrders = clientOrders.filter((o) => inMonth(o, state.month));
-  renderClaims();
   renderRequests();
   renderSummary(monthOrders);
   renderChart(clientOrders);
@@ -263,16 +259,14 @@ function render() {
 async function load() {
   const current = state;
   try {
-    const [orders, requests, claims] = await Promise.all([
+    const [orders, requests] = await Promise.all([
       fetchOrders(),
       // Հայտերի սխալը պատվերներին չպետք է խանգարի
       fetchRequests().catch((err) => { console.error(err); return current.requests; }),
-      fetchClaims().catch((err) => { console.error(err); return current.claims; }),
     ]);
     if (state !== current) return; // այդ ընթացքում դուրս են եկել
     state.orders = orders;
     state.requests = requests;
-    state.claims = claims;
     $('load-error').hidden = true;
     render();
   } catch (err) {
@@ -333,16 +327,14 @@ async function copy(text, done) {
 }
 
 let messageLang = 'hy';
-function openMessages(o, token) {
+function openMessages(o) {
   const draw = () => {
     $('messages-langs').replaceChildren(...Object.entries(LANGS).map(([k, name]) =>
       el('button', {
         type: 'button', textContent: name, 'aria-pressed': messageLang === k,
         onclick: () => { messageLang = k; draw(); },
       })));
-    $('messages-list').replaceChildren(...(token
-      ? [payMessage(o, messageLang, location.origin, token)]
-      : messagesFor(o, messageLang)).map(({ label, text }) => {
+    $('messages-list').replaceChildren(...messagesFor(o, messageLang).map(({ label, text }) => {
       const button = el('button', {
         type: 'button', className: 'secondary', textContent: 'Պատճենել',
         onclick: async () => { await copy(text, 'Պատճենված է'); button.textContent = '✓ Պատճենված է'; },
@@ -358,138 +350,6 @@ function openMessages(o, token) {
   };
   draw();
   $('messages-dialog').showModal();
-}
-
-// ---------- Վճարումներ ----------
-
-const PAY_KINDS = { idram: 'Idram', phone: 'Հեռախոսահամար', card: 'Քարտի համար', telcell: 'Telcell', qr: 'QR կոդ' };
-const payForm = $('pay-form');
-payForm.elements.kind.append(...Object.entries(PAY_KINDS).map(([k, name]) => new Option(name, k)));
-
-function syncPayForm() {
-  const qr = payForm.elements.kind.value === 'qr';
-  $('pay-number-field').hidden = qr;
-  $('pay-qr-field').hidden = !qr;
-}
-payForm.elements.kind.addEventListener('change', syncPayForm);
-
-/** Բացում է պատրաստի նամակը՝ վճարման հղումով։ Առանց համարի հղումն անիմաստ է, ուստի նախ այն ենք խնդրում։ */
-async function sendPayLink(o, button) {
-  button.disabled = true;
-  try {
-    const methods = await fetchPayMethods();
-    if (!methods.length) {
-      openPayMethods(methods);
-      toast('Նախ գրեք համարը, որին պիտի փոխանցեն');
-      return;
-    }
-    openMessages(o, await payToken(o.id));
-  } catch (err) {
-    console.error(err);
-    toast(`Չստացվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
-  } finally {
-    button.disabled = false;
-  }
-}
-
-function openPayMethods(methods) {
-  const draw = () => $('pay-list').replaceChildren(...(methods.length
-    ? methods.map((m) => el('div', { className: 'message' },
-      el('strong', { textContent: PAY_KINDS[m.kind] }),
-      el('p', { textContent: [m.number || (/^https:/.test(m.url) ? '«Վճարել» կոճակ և QR' : 'QR նկար'), m.note].filter(Boolean).join(' · ') }),
-      el('button', { type: 'button', className: 'danger', textContent: 'Ջնջել', onclick: () => remove(m) })))
-    : [el('p', { className: 'empty', textContent: 'Դեռ համար չկա։' })]));
-  const remove = async (m) => {
-    if (!(await confirmAsk(`Ջնջե՞լ՝ ${m.number || 'QR կոդը'}։ Վճարման էջում այն այլևս չի երևա։`, 'Այո, ջնջել'))) return;
-    try {
-      await deletePayMethod(m.id);
-      methods = methods.filter((x) => x.id !== m.id);
-      draw();
-      toast('Ջնջված է');
-    } catch (err) {
-      console.error(err);
-      toast(`Չջնջվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
-    }
-  };
-  payForm.onsubmit = (e) => {
-    e.preventDefault();
-    setError(payForm, '');
-    const { kind, number, note, qr } = payForm.elements;
-    const add = (method) => busy(payForm, async () => {
-      try {
-        methods = [...methods, await addPayMethod({ ...method, note: note.value.trim() })];
-        payForm.reset();
-        syncPayForm();
-        draw();
-        toast('Պահպանված է');
-      } catch (err) {
-        console.error(err);
-        setError(payForm, `Չպահպանվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
-      }
-    });
-    if (kind.value === 'qr') {
-      if (!qr.files[0]) return setError(payForm, 'Ընտրեք QR-ի էկրանի նկարը։');
-      return readQR(qr.files[0]).catch((err) => { console.error(err); return ''; }).then((url) => (
-        url && url.length <= 500
-          ? add({ kind: 'qr', url })
-          : setError(payForm, 'QR-ը չկարդացվեց։ Կտրեք նկարը, որ միայն QR-ը երևա, և նորից փորձեք։')));
-    }
-    const clean = number.value.replace(/[\s()-]/g, '');
-    const valid = kind.value === 'card' ? /^\d{16}$/ : /^\+?\d{6,15}$/;
-    if (!valid.test(clean)) {
-      return setError(payForm, kind.value === 'card' ? 'Քարտի համարը 16 թվանշան է։' : 'Ստուգեք համարը։ Գրեք միայն թվանշաններ։');
-    }
-    return add({ kind: kind.value, number: clean });
-  };
-  setError(payForm, '');
-  syncPayForm();
-  draw();
-  $('pay-dialog').showModal();
-}
-
-$('pay-open').addEventListener('click', async () => {
-  try {
-    openPayMethods(await fetchPayMethods());
-  } catch (err) {
-    console.error(err);
-    toast(`Չհաջողվեց բեռնել։ ${reason(err)}`);
-  }
-});
-
-function renderClaims() {
-  const rows = state.claims
-    .map((claim) => ({ claim, order: state.orders.find((o) => o.id === claim.order_id) }))
-    .filter(({ claim, order }) => claim.claimed_at && order && debt(order));
-  $('claims').hidden = !rows.length;
-  $('claims-title').textContent = `Ստուգեք վճարումները՝ ${rows.length}`;
-  $('claims-list').replaceChildren(...rows.map(({ claim, order }) => el('article', { className: 'request' },
-    el('strong', { textContent: order.client }),
-    el('p', { className: 'type', textContent: order.order_type }),
-    el('p', { textContent: `Գրել է, որ փոխանցել է ${formatMoney(claim.claimed_amount, order.currency)}։ Ստուգեք ձեր հաշիվը։` }),
-    el('div', { className: 'actions' },
-      el('button', { type: 'button', className: 'danger', textContent: 'Չեմ ստացել', onclick: (e) => settle(claim, null, e.currentTarget) }),
-      el('button', { type: 'button', className: 'primary', textContent: 'Ստացել եմ', onclick: (e) => settle(claim, order, e.currentTarget) })))));
-}
-
-/** order՝ գումարը ստացվել է, null՝ չի ստացվել և հաճախորդը կարող է նորից սեղմել «Վճարեցի» */
-async function settle(claim, order, button) {
-  button.disabled = true;
-  try {
-    if (order) {
-      const paid = Math.min(Number(order.price), Number(order.paid) + Number(claim.claimed_amount));
-      const saved = await saveOrder({ ...order, paid });
-      state.orders = state.orders.map((x) => (x.id === saved.id ? saved : x));
-    }
-    await clearClaim(claim.token);
-    state.claims = state.claims.filter((x) => x.token !== claim.token);
-    toast(order ? 'Վճարումը գրանցված է' : 'Հանված է։ Գրեք հաճախորդին։');
-  } catch (err) {
-    console.error(err);
-    toast(`Չստացվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
-  } finally {
-    button.disabled = false;
-    render();
-  }
 }
 
 $('clients-open').addEventListener('click', () => {
@@ -793,7 +653,7 @@ function leaveApp() {
   state = initialState();
   works = [];
   $('search').value = '';
-  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list', 'works-list', 'claims-list', 'pay-list']) $(id).replaceChildren();
+  for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list', 'works-list']) $(id).replaceChildren();
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   show('login');
 }

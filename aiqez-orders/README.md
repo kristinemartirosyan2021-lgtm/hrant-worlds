@@ -8,7 +8,7 @@
 - `src/main.js`, `src/style.css`, `index.html` — էկրանը
 - `supabase/schema.sql` — աղյուսակը և Row Level Security-ն
 - `patver/`, `src/patver.js` — հաճախորդների հանրային ձևը (`/patver`, 3 լեզվով)
-- `vcharel/`, `src/vcharel.js`, `netlify/functions/paid.mjs` — վճարման էջը (`/vcharel`), `supabase/payments.sql` — դրա բազան
+- `src/game.js` — «Բռնիր նոտաները» խաղը, `src/site.css` և `src/art/` — հանրային էջի տեսքն ու նկարները
 - `src/quick.js` — արագ պատվերը `/works` էջում
 - `works/`, `src/works.js` — աշխատանքների հանրային էջը (`/works`), `supabase/works.sql` — դրա աղյուսակը և ֆայլերի պահոցը
 - `netlify/functions/` — հայտի ընդունումը և ամենօրյա հիշեցումը (10:03 Երևանի ժամով)
@@ -32,7 +32,7 @@ npm test
 3. Authentication → Sign In / Providers՝ անջատել «Allow new users to sign up»-ը։
 4. Authentication → URL Configuration → Site URL՝ գրել կայքի հասցեն (պետք է գաղտնաբառի վերականգնման համար)։
 
-5. Գործարկել `supabase/works.sql`-ը և `supabase/requests.sql`-ը, հետո `supabase/payments.sql`-ը, հետո կապել `REQUEST_SECRET`-ի հետ (գաղտնի բառն ինքը բազայում չի պահվում).
+5. Գործարկել `supabase/works.sql`-ը և `supabase/requests.sql`-ը, հետո կապել `REQUEST_SECRET`-ի հետ (գաղտնի բառն ինքը բազայում չի պահվում).
 
 ```sql
 insert into private.settings (owner_id, secret_hash)

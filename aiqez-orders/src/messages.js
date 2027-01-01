@@ -31,18 +31,6 @@ const LABELS = {
   thanks: 'Շնորհակալություն',
 };
 
-const PAY = {
-  hy: (o) => `Բարև, ${o.client} 😊 Ձեր պատվերի վճարման գումարը՝ ${o.left}։ Վճարելու համար բացեք հղումը՝ ${o.url}`,
-  ru: (o) => `Здравствуйте, ${o.client} 😊 Сумма к оплате за ваш заказ: ${o.left}. Оплатить можно по ссылке: ${o.url}`,
-  en: (o) => `Hi ${o.client} 😊 The amount due for your order is ${o.left}. You can pay here: ${o.url}`,
-};
-
-/** Վճարման հղումով նամակը։ Էջն էլ բացվում է նույն լեզվով։ */
-export function payMessage(o, lang, origin, token) {
-  const url = `${origin}/vcharel?lang=${lang}#${token}`;
-  return { label: 'Վճարման հղում', text: PAY[lang]({ client: o.client, left: formatMoney(debt(o), o.currency), url }) };
-}
-
 /** Այս պատվերին հարմար նամակները։ Վճարման հիշեցումը՝ միայն եթե պարտք կա։ */
 export function messagesFor(o, lang) {
   const left = debt(o);
