@@ -58,6 +58,11 @@
         <button id="retry" type="button">Կրկնել</button>
       </div>
 
+      <section id="claims" aria-labelledby="claims-title" hidden>
+        <h2 id="claims-title"></h2>
+        <div id="claims-list"></div>
+      </section>
+
       <section id="requests" aria-labelledby="requests-title" hidden>
         <h2 id="requests-title"></h2>
         <div id="requests-list"></div>
@@ -94,6 +99,12 @@
         <div id="list"></div>
         <button id="clients-open" class="secondary" type="button">Հաճախորդների ցուցակ</button>
         <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
+      </section>
+
+      <section aria-labelledby="pay-section-title">
+        <h2 id="pay-section-title">Վճարումներ</h2>
+        <p class="hint">Գրեք ձեր Idram-ը կամ համարը։ Հետո պատվերի վրա սեղմեք «Վճարման հղում» և ուղարկեք հաճախորդին։</p>
+        <button id="pay-open" class="secondary" type="button">Իմ համարները</button>
       </section>
 
       <section aria-labelledby="my-works-title">
@@ -153,6 +164,22 @@
         <button class="close" type="button" aria-label="Փակել">✕</button>
       </div>
       <div id="clients-list"></div>
+    </dialog>
+
+    <dialog id="pay-dialog" class="sheet" aria-labelledby="pay-title">
+      <div class="dialog-head">
+        <h2 id="pay-title">Իմ համարները</h2>
+        <button class="close" type="button" aria-label="Փակել">✕</button>
+      </div>
+      <form id="pay-form" novalidate>
+        <label>Տեսակը<select name="kind"></select></label>
+        <label>Համարը<input name="number" inputmode="tel" maxlength="40" autocomplete="off" /></label>
+        <label>Բանկը և ստացողի անունը (ցանկության դեպքում)<input name="note" maxlength="100" autocomplete="off" /></label>
+        <p class="hint">Համարը կտեսնի նա, ում ուղարկեք վճարման հղումը։ PIN, CVV կամ SMS կոդ երբեք մի գրեք։</p>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Ավելացնել համարը</button>
+      </form>
+      <div id="pay-list"></div>
     </dialog>
 
     <dialog id="works-dialog" class="sheet" aria-labelledby="works-title">

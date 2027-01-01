@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="hy">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="AIQEZ — Creative AI Studio" />
+    <meta property="og:image" content="https://aiqez-patverner.netlify.app/icons/icon-512.png" />
+    <title>AIQEZ</title>
+    <link rel="icon" type="image/png" href="/icons/favicon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="/icons/logo.png" alt="" width="52" height="52" />
+      <h1>AIQEZ <span>Creative AI Studio</span></h1>
+    </header>
+    <main class="public">
+      <div class="segments langs" role="group" aria-label="Language">
+        <button type="button" data-lang="hy" lang="hy">Հայերեն</button>
+        <button type="button" data-lang="ru" lang="ru">Русский</button>
+        <button type="button" data-lang="en" lang="en">English</button>
+      </div>
+      <p id="message" class="empty" role="status"></p>
+      <div id="pay" hidden>
+        <p id="pay-type" class="type"></p>
+        <p class="pay-label" data-t="amount"></p>
+        <p id="pay-amount" class="pay-amount"></p>
+        <h3 data-t="how"></h3>
+        <p class="hint" data-t="steps"></p>
+        <div id="methods"></div>
+        <button id="paid" class="primary" type="button" data-t="paid"></button>
+        <p class="hint" data-t="note"></p>
+        <p id="pay-error" class="error" role="alert" hidden></p>
+      </div>
+    </main>
+    <script type="module" src="/src/vcharel.js"></script>
+  </body>
+</html>

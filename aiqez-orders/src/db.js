@@ -108,3 +108,48 @@ export async function deleteWork(w) {
     if (fileError) console.error(fileError); // էջից արդեն հանված է
   }
 }
+
+// ---------- Վճարման էջ ----------
+
+export async function fetchPayMethods() {
+  const { data, error } = await supabase.from('pay_methods').select('*').order('created_at');
+  if (error) throw error;
+  return data;
+}
+
+export async function addPayMethod(method) {
+  const { data, error } = await supabase.from('pay_methods').insert(method).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deletePayMethod(id) {
+  const { error } = await supabase.from('pay_methods').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Պատվերի վճարման հղման token-ը։ Ամեն պատվեր ունի մեկ հղում. առաջին անգամ ստեղծվում է։ */
+export async function payToken(orderId) {
+  const { data, error } = await supabase.from('pay_links').select('token').eq('order_id', orderId).maybeSingle();
+  if (error) throw error;
+  if (data) return data.token;
+  const { data: created, error: insertError } = await supabase
+    .from('pay_links')
+    .insert({ order_id: orderId })
+    .select('token')
+    .single();
+  if (insertError) throw insertError;
+  return created.token;
+}
+
+/** Հղումները, որտեղ հաճախորդը սեղմել է «Վճարեցի» */
+export async function fetchClaims() {
+  const { data, error } = await supabase.from('pay_links').select('*').not('claimed_at', 'is', null);
+  if (error) throw error;
+  return data;
+}
+
+export async function clearClaim(token) {
+  const { error } = await supabase.from('pay_links').update({ claimed_at: null, claimed_amount: null }).eq('token', token);
+  if (error) throw error;
+}
