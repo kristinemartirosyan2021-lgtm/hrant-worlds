@@ -16,14 +16,20 @@ body { background: #faf7ff; }
 
 /* Բաժիններ */
 .off-tab { display: none; }
-#view-app { --rail: 50px; padding: 12px 10px calc(84px + env(safe-area-inset-bottom)) calc(var(--rail) + 10px + env(safe-area-inset-left)); max-width: 780px; }
-.tabs { position: fixed; inset: calc(68px + env(safe-area-inset-top)) auto 0 0; z-index: 2; display: flex; flex-direction: column; gap: 4px; width: calc(50px + env(safe-area-inset-left)); padding: 12px 3px 12px calc(3px + env(safe-area-inset-left)); overflow-y: auto; background: linear-gradient(#2a1458, var(--night)); }
-.tabs a { flex: none; display: grid; place-items: center; align-content: center; gap: 3px; min-height: 46px; border-radius: 13px; font-size: 0; text-decoration: none; }
-.tabs span { font-size: 1.35rem; line-height: 1.2; }
-.tabs [aria-current] { background: linear-gradient(130deg, #ffdf85, #e5b23c); color: #1d1300; }
-.tabs a:focus-visible { outline-color: #fff; outline-offset: -3px; }
-.add-bar { left: auto; right: 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); border: 0; background: none; }
-.add-bar .primary { width: auto; min-height: 46px; padding: 6px 18px; font-size: 0.95rem; }
+#view-app { padding: 12px 12px calc(32px + env(safe-area-inset-bottom)); max-width: 680px; }
+#menu-open { flex: none; width: 46px; min-height: 46px; border: 0; border-radius: 13px; background: #2f1a63; color: #fff; font-size: 1.5rem; line-height: 1; }
+.top h1 { min-width: 0; }
+.top h1 span { font-size: clamp(0.62rem, 3.1vw, 0.9rem); white-space: nowrap; }
+.top .primary { flex: none; width: auto; min-height: 46px; padding: 6px 16px; font-size: 0.95rem; white-space: nowrap; box-shadow: none; }
+#menu { position: fixed; inset: 0 auto 0 0; width: min(280px, 82vw); height: 100%; max-width: none; max-height: none; margin: 0; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); border: 0; border-radius: 0 24px 24px 0; overflow-y: auto; color: #fff; background: linear-gradient(#35196f, var(--night)); }
+#menu[open] { animation: menu 0.2s ease-out; }
+@keyframes menu { from { transform: translateX(-100%); } }
+#menu > button { width: 100%; min-height: 48px; border: 1px solid #8f7bc4; border-radius: 16px; color: #fff; background: none; }
+.tabs { display: grid; gap: 8px; margin: 14px 0; }
+.tabs a { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 16px; border-radius: 18px; color: #fff; background: rgb(255 255 255 / 0.08); font-size: 1.1rem; font-weight: 600; text-decoration: none; }
+.tabs span { font-size: 1.6rem; }
+.tabs [aria-current] { background: linear-gradient(100deg, #ffdf85, #e5b23c); color: #1d1300; }
+#menu :focus-visible { outline-color: #fff; }
 #view-app .tile { padding: 14px 10px; }
 #view-app .sum { font-size: clamp(1rem, 4.6vw, 1.25rem); }
 #view-app .hero { gap: 12px; padding: 18px 12px; }
@@ -104,8 +110,6 @@ body { background: #faf7ff; }
 /* Կոմպակտ չափեր, որ էկրանին ավելի շատ բան տեղավորվի */
 .top { padding-block: calc(6px + env(safe-area-inset-top)) 6px; }
 .top img { width: 40px; height: 40px; }
-.top button { min-height: 44px; }
-.tabs { top: calc(56px + env(safe-area-inset-top)); }
 #view-app section { margin-bottom: 20px; }
 #view-app h2 { font-size: 1.1rem; }
 #view-app .hero { padding: 10px 12px; border-radius: 18px; margin-bottom: 14px; }
@@ -142,12 +146,20 @@ body { background: #faf7ff; }
 }
 
 @media (max-width: 380px) {
+  .top { gap: 8px; padding-inline: 10px; }
+  .top img { width: 34px; height: 34px; }
+  .top .primary { padding-inline: 12px; font-size: 0.85rem; }
   .holiday { font-size: 0.78rem; }
   .card-top { gap: 8px; }
   .card-actions button { padding-inline: 2px; font-size: 0.72rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #menu[open] { animation: none; }
   .bars i { animation: none; transform: scaleY(0.6); }
   .goal-line div { transition: none; }
+}
+
+@media (max-width: 345px) {
+  #menu-open:not([hidden]) ~ h1 span { display: none; }
 }

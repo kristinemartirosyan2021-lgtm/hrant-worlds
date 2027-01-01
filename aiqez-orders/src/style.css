@@ -33,10 +33,8 @@ h2 { font-size: 1.15rem; }
 .top img { flex: none; }
 .top h1 { flex: 1; font-size: 1.15rem; line-height: 1.2; letter-spacing: 0.04em; }
 .top h1 span { display: block; font-size: 0.9rem; font-weight: 400; letter-spacing: 0; }
-.top-btn { min-height: 48px; padding: 0 16px; border: 1px solid #666; border-radius: 10px; background: none; }
 
 main { max-width: 680px; margin: 0 auto; padding: 20px 16px; }
-#view-app { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 .narrow { max-width: 440px; }
 .narrow h2 { margin: 16px 0; font-size: 1.4rem; }
 section { margin-bottom: 32px; }
@@ -133,12 +131,6 @@ input, select, textarea {
 .client { display: block; width: 100%; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: left; }
 .ig { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border-top: 1px solid var(--line); color: inherit; }
 .empty { padding: 28px 0; text-align: center; color: var(--muted); }
-.add-bar {
-  position: fixed; inset: auto 0 0; z-index: 2;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  background: #fff; border-top: 1px solid var(--line);
-}
-.add-bar .primary { max-width: 648px; margin: 0 auto; }
 
 /* Ձևեր և պատուհաններ */
 form > * + * { margin-top: 14px; }

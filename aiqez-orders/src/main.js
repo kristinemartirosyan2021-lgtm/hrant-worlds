@@ -42,7 +42,7 @@ let state = initialState();
 
 function show(view) {
   for (const v of ['setup', 'login', 'password', 'app']) $(`view-${v}`).hidden = v !== view;
-  $('logout').hidden = view !== 'app';
+  for (const id of ['menu-open', 'add']) $(id).hidden = view !== 'app';
 }
 
 let toastTimer;
@@ -525,6 +525,11 @@ function showTab() {
   scrollTo(0, 0);
 }
 addEventListener('hashchange', showTab);
+
+const menu = $('menu');
+$('menu-open').addEventListener('click', () => menu.showModal());
+// Փակում ենք ցանկացած սեղմումից՝ ✕, բաժին, ելք կամ կողքի մութ մասը
+menu.addEventListener('click', () => menu.close());
 
 /** Գլխավոր էջի կարճ ցուցակը՝ 5 ամենամոտ բաց պատվերը */
 function renderNext() {

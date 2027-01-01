@@ -14,9 +14,10 @@
   </head>
   <body>
     <header class="top">
+      <button id="menu-open" type="button" aria-label="Բացել բաժինները" hidden>☰</button>
       <img src="/icons/logo.png" alt="" width="52" height="52" />
       <h1>AIQEZ <span>Պատվերներ 2027</span></h1>
-      <button id="logout" class="top-btn" type="button" hidden>Ելք</button>
+      <button id="add" class="primary" type="button" hidden>+ Պատվեր</button>
     </header>
 
     <main id="view-setup" class="narrow" hidden>
@@ -173,9 +174,10 @@
           </div>
         </div>
       </section>
+    </main>
 
-      <div class="add-bar" data-tabs="home orders"><button id="add" class="primary" type="button">+ Նոր պատվեր</button></div>
-
+    <dialog id="menu" aria-label="Բաժիններ">
+      <button id="menu-close" type="button">✕ Փակել</button>
       <nav class="tabs" aria-label="Բաժիններ">
         <a href="#home"><span aria-hidden="true">🏠</span>Գլխավոր</a>
         <a href="#orders"><span aria-hidden="true">📋</span>Պատվերներ</a>
@@ -183,7 +185,8 @@
         <a href="#ideas"><span aria-hidden="true">💡</span>Գաղափար</a>
         <a href="#play"><span aria-hidden="true">🎮</span>Խաղ</a>
       </nav>
-    </main>
+      <button id="logout" type="button">Ելք հավելվածից</button>
+    </dialog>
 
     <dialog id="order-dialog" aria-labelledby="form-title">
       <form id="order-form" novalidate>
