@@ -1,10 +1,12 @@
 import {
   supabase, isRecovery, fetchOrders, saveOrder, deleteOrder, fetchRequests, deleteRequest,
 } from './db.js';
+import { LANGS, messagesFor } from './messages.js';
 import { pushSupported, pushEnabled, enablePush, disablePush } from './push.js';
 import {
   CURRENCIES, STATUSES, TYPES, FILTERS, totals, debt, isOverdue, inMonth, matches, sortOrders,
   todayISO, daysBetween, formatDate, formatMoney, parseMoney, cleanInstagram, toCSV, orderFromRequest,
+  nextStatus, clientKey, clientList,
 } from './calc.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,6 +20,7 @@ const initialState = () => ({
   orders: null, // null՝ դեռ չի բեռնվել
   requests: [],
   month: null, // 'YYYY-MM' կամ null
+  client: null, // clientKey կամ null
   year: new Date().getFullYear(),
   currency: 'AMD',
   filter: 'all',
@@ -46,9 +49,12 @@ function show(view) {
 let toastTimer;
 function toast(text) {
   $('toast').textContent = text;
+  // popover-ը նորից բացում ենք, որ բաց պատուհանների վրայից երևա
+  $('toast').hidePopover();
+  $('toast').showPopover();
   $('toast').classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('on'), 3500);
+  toastTimer = setTimeout(() => { $('toast').classList.remove('on'); $('toast').hidePopover(); }, 3500);
 }
 
 function setError(form, text) {
@@ -94,7 +100,9 @@ function renderSummary(orders) {
     el('div', { className: 'tile' }, el('h3', { textContent: label }),
       ...shown.map((c) => el('p', { className: 'sum', textContent: formatMoney(sums[c][field], c) })));
 
-  $('sum-title').textContent = state.month ? monthName(state.month) : 'Ընդհանուր';
+  const client = state.client && state.orders.find((o) => clientKey(o) === state.client)?.client;
+  $('sum-title').textContent = [client, state.month && monthName(state.month)].filter(Boolean).join(' · ') || 'Ընդհանուր';
+  $('clear-client').hidden = !client;
   $('clear-month').hidden = !state.month;
   $('summary').replaceChildren(
     tile('Ստացել եմ', 'received'),
@@ -105,7 +113,7 @@ function renderSummary(orders) {
   );
 }
 
-function renderChart() {
+function renderChart(orders) {
   $('year').textContent = state.year;
   $('currency').replaceChildren(
     ...Object.entries(CURRENCIES).map(([c, sign]) =>
@@ -117,8 +125,8 @@ function renderChart() {
 
   const months = MONTHS.map((_, i) => {
     const key = `${state.year}-${String(i + 1).padStart(2, '0')}`;
-    const orders = state.orders.filter((o) => inMonth(o, key));
-    return { key, count: orders.length, ...totals(orders)[state.currency] };
+    const inThis = orders.filter((o) => inMonth(o, key));
+    return { key, count: inThis.length, ...totals(inThis)[state.currency] };
   });
   const max = Math.max(...months.map((m) => m.received + m.due), 0);
 
@@ -152,6 +160,8 @@ function card(o, today) {
   const late = isOverdue(o, today);
   const left = debt(o);
   const money = (n) => formatMoney(n, o.currency);
+  const next = nextStatus(o);
+  const action = (text, onclick, cls = '') => el('button', { type: 'button', className: cls, textContent: text, onclick });
   const line = (label, value, cls = '') =>
     el('span', { className: `line ${cls}` }, el('span', { textContent: label }), el('b', { textContent: value }));
 
@@ -166,6 +176,12 @@ function card(o, today) {
       left ? line('Մնացել է', money(left)) : null,
       o.due_date ? line('Հանձնելու օր', formatDate(o.due_date), late ? 'red' : '') : null,
       late ? el('span', { className: 'late-note', textContent: `⚠ Ուշացել է ${daysBetween(o.due_date, today)} օր` }) : null),
+    el('div', { className: 'card-actions' },
+      next ? action(`→ ${STATUSES[next]}`, (e) => changeOrder(o, { status: next }, e.currentTarget)) : null,
+      left ? action('Վճարեց ամբողջը', (e) => markPaid(o, e.currentTarget)) : null,
+      action('✉ Նամակ', () => openMessages(o)),
+      action('Փոխել', () => openForm(o)),
+      action('Ջնջել', () => removeOrder(o), 'del')),
     o.instagram
       ? el('a', {
         className: 'ig', target: '_blank', rel: 'noopener noreferrer',
@@ -235,10 +251,15 @@ function renderList(monthOrders) {
 
 function render() {
   if (!state.orders) return;
-  const monthOrders = state.orders.filter((o) => inMonth(o, state.month));
+  const clientOrders = state.orders.filter((o) => !state.client || clientKey(o) === state.client);
+  if (!clientOrders.length && state.client) { // վերջին պատվերը ջնջվեց
+    state.client = null;
+    return render();
+  }
+  const monthOrders = clientOrders.filter((o) => inMonth(o, state.month));
   renderRequests();
   renderSummary(monthOrders);
-  renderChart();
+  renderChart(clientOrders);
   renderList(monthOrders);
   $('csv').disabled = !state.orders.length;
 }
@@ -261,6 +282,109 @@ async function load() {
     if (state === current) $('load-error').hidden = false;
   }
 }
+
+// ---------- Արագ գործողություններ պատվերի վրա ----------
+
+const reason = (err) => err.code || err.message || '';
+
+async function changeOrder(o, changes, button) {
+  button.disabled = true;
+  try {
+    const saved = await saveOrder({ ...o, ...changes });
+    state.orders = state.orders.map((x) => (x.id === saved.id ? saved : x));
+    render();
+    toast(changes.status ? `Վիճակը՝ ${STATUSES[saved.status]}` : 'Պահպանված է');
+  } catch (err) {
+    console.error(err);
+    button.disabled = false;
+    toast(`Չպահպանվեց։ Ստուգեք ինտերնետը։ ${reason(err)}`);
+  }
+}
+
+async function markPaid(o, button) {
+  const text = `«${o.client}»-ը վճարե՞լ է մնացած ${formatMoney(debt(o), o.currency)}-ը։`;
+  if (await confirmAsk(text, 'Այո, վճարել է')) changeOrder(o, { paid: o.price }, button);
+}
+
+/** Հարցնում և ջնջում է։ true՝ ջնջվեց */
+async function removeOrder(o) {
+  if (!(await confirmAsk(`Ջնջե՞լ «${o.client}» պատվերը։ Այն հնարավոր չի լինի վերականգնել։`, 'Այո, ջնջել'))) return false;
+  try {
+    // Եթե պատվերը հայտից է և հայտը մնացել է, այն էլ ջնջել, որ նորից չհայտնվի
+    if (state.requests.some((r) => r.id === o.id)) await deleteRequest(o.id);
+    await deleteOrder(o.id);
+    state.requests = state.requests.filter((r) => r.id !== o.id);
+    state.orders = state.orders.filter((x) => x.id !== o.id);
+    render();
+    toast('Ջնջված է');
+    return true;
+  } catch (err) {
+    console.error(err);
+    toast(`Չջնջվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
+    return false;
+  }
+}
+
+async function copy(text, done) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return toast(done);
+  } catch {
+    return toast(text);
+  }
+}
+
+let messageLang = 'hy';
+function openMessages(o) {
+  const draw = () => {
+    $('messages-langs').replaceChildren(...Object.entries(LANGS).map(([k, name]) =>
+      el('button', {
+        type: 'button', textContent: name, 'aria-pressed': messageLang === k,
+        onclick: () => { messageLang = k; draw(); },
+      })));
+    $('messages-list').replaceChildren(...messagesFor(o, messageLang).map(({ label, text }) => {
+      const button = el('button', {
+        type: 'button', className: 'secondary', textContent: 'Պատճենել',
+        onclick: async () => { await copy(text, 'Պատճենված է'); button.textContent = '✓ Պատճենված է'; },
+      });
+      return el('div', { className: 'message' }, el('strong', { textContent: label }), el('p', { textContent: text }), button);
+    }));
+    if (o.instagram) {
+      $('messages-list').append(el('a', {
+        className: 'ig', target: '_blank', rel: 'noopener noreferrer',
+        href: `https://ig.me/m/${encodeURIComponent(o.instagram)}`, textContent: `Բացել նամակագրությունը @${o.instagram}-ի հետ`,
+      }));
+    }
+  };
+  draw();
+  $('messages-dialog').showModal();
+}
+
+$('clients-open').addEventListener('click', () => {
+  const clients = clientList(state.orders ?? []);
+  $('clients-list').replaceChildren(...(clients.length ? clients.map((c) => {
+    const sums = (fieldName) => Object.keys(CURRENCIES).filter((k) => c.totals[k][fieldName])
+      .map((k) => formatMoney(c.totals[k][fieldName], k)).join(', ');
+    const due = sums('due');
+    return el('button', {
+      type: 'button', className: 'client',
+      onclick: () => {
+        Object.assign(state, { client: c.key, month: null, filter: 'all', query: '' });
+        $('search').value = '';
+        $('clients-dialog').close();
+        render();
+        scrollTo(0, 0);
+      },
+    },
+    el('strong', { textContent: c.name }),
+    el('span', { className: 'line' }, el('span', { textContent: 'Պատվերներ' }), el('b', { textContent: c.count })),
+    el('span', { className: 'line' }, el('span', { textContent: 'Վճարել է' }), el('b', { textContent: sums('received') || '—' })),
+    due ? el('span', { className: 'line' }, el('span', { textContent: 'Մնացել է' }), el('b', { textContent: due })) : null);
+  }) : [el('p', { className: 'empty', textContent: 'Դեռ հաճախորդ չկա։' })]));
+  $('clients-dialog').showModal();
+});
+$('clear-client').addEventListener('click', () => { state.client = null; render(); });
+for (const b of document.querySelectorAll('.sheet .close')) b.addEventListener('click', () => b.closest('dialog').close());
 
 // ---------- Պատվերի ձև ----------
 
@@ -330,8 +454,12 @@ form.addEventListener('submit', (e) => {
     try {
       const saved = await saveOrder(order);
       if (state.requests.some((r) => r.id === saved.id)) {
-        // Պատվերն արդեն պահված է։ Եթե հայտը չջնջվի, պարզապես թաքնված կմնա
-        await deleteRequest(saved.id).catch(console.error);
+        try {
+          await deleteRequest(saved.id);
+          state.requests = state.requests.filter((r) => r.id !== saved.id);
+        } catch (err) {
+          console.error(err); // պատվերն արդեն պահված է, հայտը պարզապես թաքնված կմնա
+        }
       }
       state.orders = [...(state.orders ?? []).filter((o) => o.id !== saved.id), saved];
       $('order-dialog').close();
@@ -344,22 +472,10 @@ form.addEventListener('submit', (e) => {
   });
 });
 
-$('delete').addEventListener('click', async () => {
-  const name = state.orders.find((o) => o.id === editingId)?.client ?? '';
-  if (!(await confirmAsk(`Ջնջե՞լ «${name}» պատվերը։ Այն հնարավոր չի լինի վերականգնել։`, 'Այո, ջնջել'))) return;
-  busy(form, async () => {
-    try {
-      await deleteOrder(editingId);
-      state.orders = state.orders.filter((o) => o.id !== editingId);
-      $('order-dialog').close();
-      render();
-      toast('Ջնջված է');
-    } catch (err) {
-      console.error(err);
-      setError(form, 'Չջնջվեց։ Ստուգեք ինտերնետը և նորից փորձեք։');
-    }
-  });
-});
+$('delete').addEventListener('click', () => busy(form, async () => {
+  const order = state.orders.find((o) => o.id === editingId);
+  if (order && (await removeOrder(order))) $('order-dialog').close();
+}));
 
 $('close-form').addEventListener('click', closeForm);
 // Հեռախոսի «հետ» կոճակը
@@ -386,15 +502,7 @@ $('csv').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 
-$('copy-link').addEventListener('click', async () => {
-  const link = `${location.origin}/patver`;
-  try {
-    await navigator.clipboard.writeText(link);
-    toast('Հղումը պատճենված է');
-  } catch {
-    toast(link);
-  }
-});
+$('copy-link').addEventListener('click', () => copy(`${location.origin}/patver`, 'Հղումը պատճենված է'));
 
 async function renderPush() {
   $('push').hidden = !pushSupported;

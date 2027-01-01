@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   totals, debt, isOverdue, FILTERS, inMonth, matches, sortOrders, todayISO, formatMoney, parseMoney,
-  cleanInstagram, toCSV, orderFromRequest,
+  cleanInstagram, toCSV, orderFromRequest, clientList, nextStatus,
 } from '../src/calc.js';
+import { messagesFor } from '../src/messages.js';
 
 const order = (o) => ({
   id: '1', client: 'Անի', instagram: '', order_type: 'AI երգ', price: 100, currency: 'AMD', paid: 0,
@@ -84,4 +85,20 @@ test('հայտից պատվեր', () => {
   assert.equal(o.due_date, '2027-02-01');
   assert.equal(orderFromRequest({ ...r, contact: '@anna.art' }, '2027-03-01').instagram, 'anna.art');
   assert.equal(orderFromRequest(r, '2027-03-01').due_date, '', 'անցած օրը չի լրացվում');
+});
+
+test('հաճախորդներ, հաջորդ վիճակ, նամակներ', () => {
+  const list = clientList([
+    order({ instagram: 'Ani', paid: 10 }), order({ client: 'Անի Մ', instagram: 'ani', currency: 'USD', paid: 5 }),
+    order({ client: 'Գոռ', status: 'cancelled' }),
+  ]);
+  assert.deepEqual(list.map((c) => [c.name, c.count]), [['Անի', 2], ['Գոռ', 0]]);
+  assert.equal(list[0].totals.AMD.due, 90);
+  assert.equal(list[0].totals.USD.received, 5);
+  assert.equal(nextStatus(order({ status: 'ready' })), 'delivered');
+  assert.equal(nextStatus(order({ status: 'cancelled' })), null);
+  const o = order({ price: 15000, paid: 5000, due_date: '2027-02-01' });
+  assert.equal(messagesFor(o, 'ru').length, 4);
+  assert.match(messagesFor(o, 'ru')[1].text, /AI-песня.*10\u00a0000\u00a0֏/);
+  assert.equal(messagesFor(order({ price: 5, paid: 5 }), 'hy').length, 3, 'առանց պարտքի հիշեցում չկա');
 });

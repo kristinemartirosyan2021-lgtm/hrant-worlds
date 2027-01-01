@@ -4,6 +4,7 @@
 
 - `src/calc.js` — գումարների, զտիչների և CSV-ի հաշվարկները
 - `src/db.js` — կապը Supabase-ի հետ
+- `src/messages.js` — պատրաստի նամակները հաճախորդին
 - `src/main.js`, `src/style.css`, `index.html` — էկրանը
 - `supabase/schema.sql` — աղյուսակը և Row Level Security-ն
 - `patver/`, `src/patver.js` — հաճախորդների հանրային ձևը (`/patver`, 3 լեզվով)

@@ -12,6 +12,13 @@ export const STATUSES = {
 
 export const TYPES = ['AI երգ', 'Տեսանյութ', 'Նկարի անիմացիա', 'Մուլտֆիլմ', 'Այլ'];
 
+// Նույն հերթականությամբ, ինչ TYPES-ը
+export const TYPE_NAMES = {
+  hy: TYPES,
+  ru: ['AI-песня', 'Видео', 'Анимация фото', 'Мультфильм', 'Другое'],
+  en: ['AI song', 'Video', 'Photo animation', 'Cartoon', 'Other'],
+};
+
 // Գումարները պահում ենք ամբողջ կոպեկ/ցենտով, որ 0.1 + 0.2 չդառնա 0.30000000000000004
 const cents = (n) => Math.round(Number(n) * 100);
 
@@ -141,4 +148,23 @@ export function orderFromRequest(r, today) {
     due_date: r.due_date && r.due_date >= today ? r.due_date : '',
     notes: [isPhone ? `Հեռախոս՝ ${r.contact}` : '', r.details].filter(Boolean).join('\n'),
   };
+}
+
+/** Բաց պատվերի հաջորդ վիճակը, փակվածի համար՝ null */
+export const nextStatus = (o) => ({ new: 'progress', progress: 'ready', ready: 'delivered' })[o.status] ?? null;
+
+/** Նույն Instagram-ը (կամ, եթե չկա, նույն անունը) նույն հաճախորդն է */
+export const clientKey = (o) => (o.instagram ? `@${o.instagram.toLowerCase()}` : o.client.trim().toLowerCase());
+
+/** Հաճախորդները՝ շատ պատվիրողից քիչ։ Չեղարկված պատվերը քանակի մեջ չի հաշվվում։ */
+export function clientList(orders) {
+  const map = new Map();
+  for (const o of orders) {
+    const key = clientKey(o);
+    if (!map.has(key)) map.set(key, { key, name: o.client, orders: [] });
+    map.get(key).orders.push(o);
+  }
+  return [...map.values()]
+    .map((c) => ({ ...c, count: c.orders.filter((o) => o.status !== 'cancelled').length, totals: totals(c.orders) }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }

@@ -1,5 +1,5 @@
 // Հաճախորդի ձևը։ Բազային չի դիմում, ուղարկում է միայն /api/request ֆունկցիային։
-import { TYPES, todayISO } from './calc.js';
+import { TYPES, TYPE_NAMES, todayISO } from './calc.js';
 
 const TEXTS = {
   hy: {
@@ -11,7 +11,6 @@ const TEXTS = {
     errName: 'Գրեք ձեր անունը։', errContact: 'Գրեք ձեր Instagram-ը կամ հեռախոսահամարը։',
     errDate: 'Ընտրեք այսօրվանից ոչ շուտ օր։', errLimit: 'Շատ հայտեր եք ուղարկել։ Մեկ րոպեից նորից փորձեք։',
     errSend: 'Չուղարկվեց։ Ստուգեք ինտերնետը և նորից փորձեք։',
-    types: ['AI երգ', 'Տեսանյութ', 'Նկարի անիմացիա', 'Մուլտֆիլմ', 'Այլ'],
   },
   ru: {
     page: 'AIQEZ — заказать', title: 'Оформить заказ', intro: 'Заполните форму, и я скоро свяжусь с вами.',
@@ -22,7 +21,6 @@ const TEXTS = {
     errName: 'Напишите ваше имя.', errContact: 'Укажите ваш Instagram или номер телефона.',
     errDate: 'Выберите дату не раньше сегодняшней.', errLimit: 'Слишком много заявок. Попробуйте через минуту.',
     errSend: 'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.',
-    types: ['AI-песня', 'Видео', 'Анимация фото', 'Мультфильм', 'Другое'],
   },
   en: {
     page: 'AIQEZ — order', title: 'Place an order', intro: 'Fill in the form and I will contact you soon.',
@@ -33,7 +31,6 @@ const TEXTS = {
     errName: 'Please enter your name.', errContact: 'Please enter your Instagram or phone number.',
     errDate: 'Please choose today or a later date.', errLimit: 'Too many requests. Please try again in a minute.',
     errSend: 'Could not send. Check your connection and try again.',
-    types: ['AI song', 'Video', 'Photo animation', 'Cartoon', 'Other'],
   },
 };
 
@@ -60,7 +57,7 @@ function setLang(next) {
   document.documentElement.lang = lang;
   document.title = t.page;
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = t[node.dataset.t];
-  [...field('order_type').options].forEach((o, i) => (o.textContent = t.types[i]));
+  [...field('order_type').options].forEach((o, i) => (o.textContent = TYPE_NAMES[lang][i]));
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
   setError(errorKey);
 }

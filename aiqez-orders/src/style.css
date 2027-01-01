@@ -126,6 +126,13 @@ input, select, textarea {
 .line b { text-align: right; }
 .red, .late-note { color: var(--red); }
 .late-note { display: block; margin-top: 6px; font-weight: 700; }
+.card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; }
+.card-actions button { min-height: 48px; padding: 6px 8px; border: 1px solid #999; border-radius: 10px; background: #fff; font-size: 0.95rem; }
+.card-actions .del { border-color: var(--red); color: var(--red); }
+.message { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+.message p { margin: 6px 0 12px; }
+.sheet .langs { margin: 16px 0 0; }
+.client { display: block; width: 100%; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: left; }
 .ig { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; border-top: 1px solid var(--line); color: inherit; }
 .empty { padding: 28px 0; text-align: center; color: var(--muted); }
 .add-bar {
@@ -142,8 +149,10 @@ form > * + * { margin-top: 14px; }
 .banner button { flex: none; min-height: 48px; padding: 0 14px; border: 1px solid var(--red); border-radius: 10px; background: #fff; }
 dialog { border: 0; padding: 0; color: inherit; background: #fff; }
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
-#order-dialog { width: 100%; height: 100dvh; max-width: 680px; max-height: none; margin: 0 auto; }
-#order-form { height: 100%; overflow-y: auto; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+#order-dialog, .sheet { width: 100%; height: 100dvh; max-width: 680px; max-height: none; margin: 0 auto; }
+#order-form, .sheet { overflow-y: auto; }
+#order-form { height: 100%; }
+#order-form, .sheet { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 .dialog-head {
   position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
   margin: 0 -16px; padding: calc(6px + env(safe-area-inset-top)) 8px 6px 16px; background: #000; color: #fff;
@@ -158,7 +167,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 
 #toast {
   position: fixed; inset: auto 16px calc(100px + env(safe-area-inset-bottom)); z-index: 3;
-  max-width: 420px; margin: 0 auto; padding: 14px; border-radius: 12px;
+  width: auto; max-width: 420px; margin: 0 auto; padding: 14px; border: 0; border-radius: 12px;
   background: #111; color: #fff; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s;
 }
 #toast.on { opacity: 1; }

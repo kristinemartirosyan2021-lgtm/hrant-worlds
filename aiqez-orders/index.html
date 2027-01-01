@@ -65,6 +65,7 @@
 
       <section aria-labelledby="sum-title">
         <h2 id="sum-title"></h2>
+        <button id="clear-client" class="small-btn" type="button" hidden>✕ Բոլոր հաճախորդները</button>
         <div id="summary" class="summary"></div>
       </section>
 
@@ -91,6 +92,7 @@
         <input id="search" type="search" placeholder="Փնտրել անունով" aria-label="Փնտրել անունով" autocomplete="off" />
         <div id="filters" class="filters" role="group" aria-label="Զտել"></div>
         <div id="list"></div>
+        <button id="clients-open" class="secondary" type="button">Հաճախորդների ցուցակ</button>
         <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
       </section>
 
@@ -128,6 +130,23 @@
       </form>
     </dialog>
 
+    <dialog id="messages-dialog" class="sheet" aria-labelledby="messages-title">
+      <div class="dialog-head">
+        <h2 id="messages-title">Նամակ հաճախորդին</h2>
+        <button class="close" type="button" aria-label="Փակել">✕</button>
+      </div>
+      <div id="messages-langs" class="segments langs" role="group" aria-label="Լեզու"></div>
+      <div id="messages-list"></div>
+    </dialog>
+
+    <dialog id="clients-dialog" class="sheet" aria-labelledby="clients-title">
+      <div class="dialog-head">
+        <h2 id="clients-title">Հաճախորդներ</h2>
+        <button class="close" type="button" aria-label="Փակել">✕</button>
+      </div>
+      <div id="clients-list"></div>
+    </dialog>
+
     <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-text">
       <p id="confirm-text"></p>
       <form method="dialog">
@@ -136,7 +155,7 @@
       </form>
     </dialog>
 
-    <div id="toast" role="status"></div>
+    <div id="toast" role="status" popover="manual"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
