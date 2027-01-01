@@ -82,9 +82,12 @@ a.plain { text-decoration: underline; }
 #work-form, #pay-form { margin-top: 16px; }
 
 /* Վճարման էջ */
+#demo { margin-bottom: 12px; }
 .pay-label { margin-top: 16px; }
 .pay-amount { font-size: 2.2rem; font-weight: 700; color: var(--gold-text); }
 .pay-number { font-size: 1.25rem; font-weight: 600; user-select: all; }
+.pay-qr { display: block; width: min(240px, 100%); height: auto; margin: 12px auto; }
+.message > .primary { margin-top: 12px; }
 #paid { margin: 20px 0 8px; }
 
 .work { scroll-margin-top: calc(84px + env(safe-area-inset-top)); }

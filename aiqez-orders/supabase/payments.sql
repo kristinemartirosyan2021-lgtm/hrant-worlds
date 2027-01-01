@@ -13,6 +13,16 @@ create table if not exists public.pay_methods (
 );
 create index if not exists pay_methods_user_id_idx on public.pay_methods (user_id);
 
+-- QR. url-ը QR-ի պարունակությունն է (հաճախ՝ բանկի հղում), այդ դեպքում համար պետք չէ
+alter table public.pay_methods add column if not exists url text;
+alter table public.pay_methods alter column number set default '';
+alter table public.pay_methods drop constraint if exists pay_methods_kind_check;
+alter table public.pay_methods drop constraint if exists pay_methods_number_check;
+alter table public.pay_methods drop constraint if exists pay_methods_content_check;
+alter table public.pay_methods add constraint pay_methods_content_check check (
+  (kind in ('idram', 'phone', 'card', 'telcell') and number ~ '^\+?[0-9]{6,30}$' and url is null)
+  or (kind = 'qr' and number = '' and url is not null and length(url) between 1 and 500));
+
 create table if not exists public.pay_links (
   token          uuid primary key default gen_random_uuid(),
   order_id       uuid not null unique references public.orders (id) on delete cascade,
@@ -52,7 +62,7 @@ language sql stable security definer set search_path = '' as $$
     'currency', o.currency,
     'claimed', l.claimed_at is not null,
     'methods', case when o.price > o.paid then (
-      select coalesce(json_agg(json_build_object('kind', m.kind, 'number', m.number, 'note', m.note)
+      select coalesce(json_agg(json_build_object('kind', m.kind, 'number', m.number, 'note', m.note, 'url', m.url)
         order by m.created_at), '[]'::json)
       from public.pay_methods m where m.user_id = l.user_id) else '[]'::json end)
   from public.pay_links l join public.orders o on o.id = l.order_id

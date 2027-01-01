@@ -4,7 +4,7 @@ import {
   fetchPayMethods, addPayMethod, deletePayMethod, payToken, fetchClaims, clearClaim,
 } from './db.js';
 import { el } from './dom.js';
-import { shrinkImage } from './image.js';
+import { readQR, shrinkImage } from './image.js';
 import { LANGS, messagesFor, payMessage } from './messages.js';
 import { pushSupported, pushEnabled, enablePush, disablePush } from './push.js';
 import {
@@ -362,9 +362,16 @@ function openMessages(o, token) {
 
 // ---------- Վճարումներ ----------
 
-const PAY_KINDS = { idram: 'Idram', phone: 'Հեռախոսահամար', card: 'Քարտի համար', telcell: 'Telcell' };
+const PAY_KINDS = { idram: 'Idram', phone: 'Հեռախոսահամար', card: 'Քարտի համար', telcell: 'Telcell', qr: 'QR կոդ' };
 const payForm = $('pay-form');
 payForm.elements.kind.append(...Object.entries(PAY_KINDS).map(([k, name]) => new Option(name, k)));
+
+function syncPayForm() {
+  const qr = payForm.elements.kind.value === 'qr';
+  $('pay-number-field').hidden = qr;
+  $('pay-qr-field').hidden = !qr;
+}
+payForm.elements.kind.addEventListener('change', syncPayForm);
 
 /** Բացում է պատրաստի նամակը՝ վճարման հղումով։ Առանց համարի հղումն անիմաստ է, ուստի նախ այն ենք խնդրում։ */
 async function sendPayLink(o, button) {
@@ -389,11 +396,11 @@ function openPayMethods(methods) {
   const draw = () => $('pay-list').replaceChildren(...(methods.length
     ? methods.map((m) => el('div', { className: 'message' },
       el('strong', { textContent: PAY_KINDS[m.kind] }),
-      el('p', { textContent: [m.number, m.note].filter(Boolean).join(' · ') }),
+      el('p', { textContent: [m.number || (/^https:/.test(m.url) ? '«Վճարել» կոճակ և QR' : 'QR նկար'), m.note].filter(Boolean).join(' · ') }),
       el('button', { type: 'button', className: 'danger', textContent: 'Ջնջել', onclick: () => remove(m) })))
     : [el('p', { className: 'empty', textContent: 'Դեռ համար չկա։' })]));
   const remove = async (m) => {
-    if (!(await confirmAsk(`Ջնջե՞լ ${m.number} համարը։ Վճարման էջում այն այլևս չի երևա։`, 'Այո, ջնջել'))) return;
+    if (!(await confirmAsk(`Ջնջե՞լ՝ ${m.number || 'QR կոդը'}։ Վճարման էջում այն այլևս չի երևա։`, 'Այո, ջնջել'))) return;
     try {
       await deletePayMethod(m.id);
       methods = methods.filter((x) => x.id !== m.id);
@@ -407,16 +414,12 @@ function openPayMethods(methods) {
   payForm.onsubmit = (e) => {
     e.preventDefault();
     setError(payForm, '');
-    const { kind, number, note } = payForm.elements;
-    const clean = number.value.replace(/[\s()-]/g, '');
-    const valid = kind.value === 'card' ? /^\d{16}$/ : /^\+?\d{6,15}$/;
-    if (!valid.test(clean)) {
-      return setError(payForm, kind.value === 'card' ? 'Քարտի համարը 16 թվանշան է։' : 'Ստուգեք համարը։ Գրեք միայն թվանշաններ։');
-    }
-    return busy(payForm, async () => {
+    const { kind, number, note, qr } = payForm.elements;
+    const add = (method) => busy(payForm, async () => {
       try {
-        methods = [...methods, await addPayMethod({ kind: kind.value, number: clean, note: note.value.trim() })];
+        methods = [...methods, await addPayMethod({ ...method, note: note.value.trim() })];
         payForm.reset();
+        syncPayForm();
         draw();
         toast('Պահպանված է');
       } catch (err) {
@@ -424,8 +427,22 @@ function openPayMethods(methods) {
         setError(payForm, `Չպահպանվեց։ Ստուգեք ինտերնետը և նորից փորձեք։ ${reason(err)}`);
       }
     });
+    if (kind.value === 'qr') {
+      if (!qr.files[0]) return setError(payForm, 'Ընտրեք QR-ի էկրանի նկարը։');
+      return readQR(qr.files[0]).catch((err) => { console.error(err); return ''; }).then((url) => (
+        url && url.length <= 500
+          ? add({ kind: 'qr', url })
+          : setError(payForm, 'QR-ը չկարդացվեց։ Կտրեք նկարը, որ միայն QR-ը երևա, և նորից փորձեք։')));
+    }
+    const clean = number.value.replace(/[\s()-]/g, '');
+    const valid = kind.value === 'card' ? /^\d{16}$/ : /^\+?\d{6,15}$/;
+    if (!valid.test(clean)) {
+      return setError(payForm, kind.value === 'card' ? 'Քարտի համարը 16 թվանշան է։' : 'Ստուգեք համարը։ Գրեք միայն թվանշաններ։');
+    }
+    return add({ kind: kind.value, number: clean });
   };
   setError(payForm, '');
+  syncPayForm();
   draw();
   $('pay-dialog').showModal();
 }

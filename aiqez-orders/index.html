@@ -173,11 +173,12 @@
       </div>
       <form id="pay-form" novalidate>
         <label>Տեսակը<select name="kind"></select></label>
-        <label>Համարը<input name="number" inputmode="tel" maxlength="40" autocomplete="off" /></label>
+        <label id="pay-number-field">Համարը<input name="number" inputmode="tel" maxlength="40" autocomplete="off" /></label>
+        <label id="pay-qr-field" hidden>Գումար ստանալու QR-ի էկրանի նկարը<input name="qr" type="file" accept="image/*" /></label>
         <label>Բանկը և ստացողի անունը (ցանկության դեպքում)<input name="note" maxlength="100" autocomplete="off" /></label>
-        <p class="hint">Համարը կտեսնի նա, ում ուղարկեք վճարման հղումը։ PIN, CVV կամ SMS կոդ երբեք մի գրեք։</p>
+        <p class="hint">Համարը կամ QR-ը կտեսնի նա, ում ուղարկեք վճարման հղումը։ PIN, CVV կամ SMS կոդ երբեք մի գրեք, հավելված մտնելու QR էլ մի դրեք։</p>
         <p class="error" role="alert" hidden></p>
-        <button class="primary" type="submit">Ավելացնել համարը</button>
+        <button class="primary" type="submit">Ավելացնել</button>
       </form>
       <div id="pay-list"></div>
     </dialog>
