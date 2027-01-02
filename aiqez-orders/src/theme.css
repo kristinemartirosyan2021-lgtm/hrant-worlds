@@ -107,6 +107,21 @@ body { background: #faf7ff; }
 .game-cover { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px; background: rgb(21 11 46 / 0.55); }
 .game-cover p { font-size: 1.35rem; font-weight: 700; text-align: center; white-space: pre-line; }
 
+/* AI պահոց */
+#vault-search { min-height: 46px; margin-top: 12px; }
+.vault-card { padding: 12px; }
+.vault-head { display: flex; align-items: center; gap: 10px; }
+.vault-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #ece3ff, #ffdcec); font-size: 1.4rem; }
+.vault-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vault-name strong, .vault-name span { display: block; }
+.vault-name span { color: var(--muted); font-size: 0.85rem; }
+.star { flex: none; width: 46px; height: 46px; border: 0; background: none; font-size: 1.5rem; }
+.vault-text { margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vault-text.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.more { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #4a17b8; font-weight: 600; text-decoration: underline; }
+.vault-actions { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
+.vault-actions .outline { margin: 0; }
+
 /* Կոմպակտ չափեր, որ էկրանին ավելի շատ բան տեղավորվի */
 .top { padding-block: calc(6px + env(safe-area-inset-top)) 6px; }
 .top img { width: 40px; height: 40px; }

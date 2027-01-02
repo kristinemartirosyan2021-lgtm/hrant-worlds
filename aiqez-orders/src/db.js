@@ -60,3 +60,26 @@ export async function deleteSubscription(endpoint) {
   const { error } = await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint);
   if (error) throw error;
 }
+
+// ---------- AI պահոց ----------
+
+export async function fetchVault() {
+  const all = [];
+  for (;;) {
+    const { data, error } = await supabase.from('vault').select('*').order('id').range(all.length, all.length + PAGE - 1);
+    if (error) throw error;
+    all.push(...data);
+    if (data.length < PAGE) return all;
+  }
+}
+
+export async function saveVaultItem(item) {
+  const { data, error } = await supabase.from('vault').upsert(item).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteVaultItem(id) {
+  const { error } = await supabase.from('vault').delete().eq('id', id);
+  if (error) throw error;
+}

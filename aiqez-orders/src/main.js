@@ -3,6 +3,7 @@ import {
 } from './db.js';
 import { el } from './dom.js';
 import { initGame } from './game.js';
+import { initVault } from './vault.js';
 import { randomIdea } from './ideas.js';
 import songArt from './art/song.svg';
 import videoArt from './art/video.svg';
@@ -550,6 +551,7 @@ function renderNext() {
 // ---------- Իմ անկյունը ----------
 
 const game = initGame();
+const vault = initVault({ toast, copy, confirmAsk, busy, setError });
 
 const goalForm = $('goal-form');
 // Նպատակը պահվում է միայն այս հեռախոսում
@@ -584,6 +586,8 @@ const showIdea = () => {
 showIdea();
 $('idea-next').addEventListener('click', () => { idea = randomIdea(idea); showIdea(); });
 $('idea-copy').addEventListener('click', () => copy(idea.text, 'Գաղափարը պատճենված է'));
+
+$('idea-save').addEventListener('click', () => vault.open(null, { title: idea.text, kind: 'Գաղափար', body: idea.text }));
 
 function renderCorner() {
   const today = todayISO();
@@ -689,11 +693,13 @@ function enterApp() {
   showTab();
   renderPush();
   load();
+  vault.load();
 }
 
 function leaveApp() {
   state = initialState();
   game.stop();
+  vault.clear();
   $('search').value = '';
   for (const id of ['summary', 'chart', 'list', 'filters', 'requests-list', 'next']) $(id).replaceChildren();
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
@@ -722,7 +728,7 @@ if (!supabase) {
   });
   // Հավելվածին վերադառնալիս թարմացնել (ուրիշ սարքով փոխված պատվերներ, նոր օր)
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !$('view-app').hidden) load();
+    if (!document.hidden && !$('view-app').hidden) { load(); vault.load(); }
   });
 }
 

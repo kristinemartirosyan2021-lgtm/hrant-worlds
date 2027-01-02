@@ -9,6 +9,7 @@
 - `supabase/schema.sql` — աղյուսակը և Row Level Security-ն
 - `src/theme.css`, `src/art/` — գույներն ու նկարները
 - `src/ideas.js`, `src/game.js` — գաղափարները և «Բռնիր նոտաները» խաղը
+- `src/vault.js`, `supabase/vault.sql` — «AI պահոց» բաժինը և դրա աղյուսակը
 - `netlify/functions/` — ամենօրյա հիշեցումը (10:03 Երևանի ժամով)
 - `src/push.js`, `public/sw.js` — հեռախոսի ծանուցումները
 - `supabase/requests.sql` — հայտերի և ծանուցումների աղյուսակները

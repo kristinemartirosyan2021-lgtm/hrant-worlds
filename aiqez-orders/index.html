@@ -140,6 +140,18 @@
         <button id="csv" class="secondary" type="button">Ներբեռնել բոլորը Excel-ի համար (CSV)</button>
       </section>
 
+      <section data-tabs="vault" aria-labelledby="vault-title">
+        <h2 id="vault-title">🎨 AI պահոց</h2>
+        <button id="vault-add" class="violet" type="button">+ Ավելացնել պրոմպտ կամ տեքստ</button>
+        <div id="vault-error" hidden>
+          <p class="error" role="alert">Պահոցը չբացվեց։ Ստուգեք ինտերնետը։</p>
+          <button id="vault-retry" class="secondary" type="button">Նորից փորձել</button>
+        </div>
+        <input id="vault-search" type="search" placeholder="Փնտրել պահոցում" aria-label="Փնտրել պահոցում" autocomplete="off" />
+        <div id="vault-filters" class="filters" role="group" aria-label="Պահոցի ֆիլտրեր"></div>
+        <div id="vault-list"></div>
+      </section>
+
       <section data-tabs="ideas" aria-labelledby="idea-title">
         <h2 id="idea-title">💡 Ի՞նչ ստեղծել այսօր</h2>
         <div class="panel idea">
@@ -148,6 +160,7 @@
           <p id="idea" class="idea-out" role="status"></p>
           <button id="idea-next" class="violet" type="button">🎲 Նոր գաղափար</button>
           <button id="idea-copy" class="outline" type="button">Պատճենել</button>
+          <button id="idea-save" class="outline" type="button">🎨 Պահել AI պահոցում</button>
         </div>
       </section>
 
@@ -182,6 +195,7 @@
         <a href="#home"><span aria-hidden="true">🏠</span>Գլխավոր</a>
         <a href="#orders"><span aria-hidden="true">📋</span>Պատվերներ</a>
         <a href="#money"><span aria-hidden="true">💰</span>Հաշիվ</a>
+        <a href="#vault"><span aria-hidden="true">🎨</span>AI պահոց</a>
         <a href="#ideas"><span aria-hidden="true">💡</span>Գաղափար</a>
         <a href="#play"><span aria-hidden="true">🎮</span>Խաղ</a>
       </nav>
@@ -227,6 +241,23 @@
         <button class="close" type="button" aria-label="Փակել">✕</button>
       </div>
       <div id="clients-list"></div>
+    </dialog>
+
+    <dialog id="vault-dialog" class="sheet" aria-labelledby="vault-form-title">
+      <form id="vault-form" novalidate>
+        <div class="dialog-head">
+          <h2 id="vault-form-title"></h2>
+          <button id="vault-close" type="button" aria-label="Փակել">✕</button>
+        </div>
+        <div class="fields">
+          <label class="wide">Անուն<input name="title" maxlength="200" placeholder="Օրինակ՝ Ծննդյան երգ, ուրախ" autocomplete="off" /></label>
+          <label class="wide">Տեսակ<select name="kind"></select></label>
+          <label class="wide">Տեքստ<textarea name="body" rows="12" maxlength="20000"></textarea></label>
+        </div>
+        <p class="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Պահպանել</button>
+        <button id="vault-delete" class="danger" type="button">Ջնջել</button>
+      </form>
     </dialog>
 
     <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-text">
